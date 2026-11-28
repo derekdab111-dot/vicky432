@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Victoria Jaimes – Outfit Log</title>
+<meta name="description" content="61 outfits from Victoria Jaimes video screenshots: top, bottoms, shoes, socks, guessed bra & panties, estimated value, vibe, weather and sound. Search, filter, copy and a play-money Bank.">
+<meta property="og:title" content="Victoria Jaimes – Outfit Log">
+<meta property="og:description" content="61 outfits, guessed bra & panties, songs and a Bank. No build, no account — open index.html and it works.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/o01a.jpg">
+<meta name="theme-color" content="#d6537b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="images/o01a.jpg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="hrow"><h1>Victoria Jaimes · Outfit Log</h1><button id="theme" class="ghost sm" title="Switch theme"></button></div>
+<p id="count"></p>
+</header>
+<nav id="tabs">
+<button class="on" data-t="o">Outfits</button>
+<button data-t="s">Songs</button>
+<button data-t="b">Bank</button>
+</nav>
+<main>
+
+<section id="o">
+<div class="tools">
+<input id="q" type="search" placeholder="Search fits: color, vibe, item, song…  ( / )">
+<select id="sort" aria-label="Sort">
+<option value="new">Newest first</option>
+<option value="old">Oldest first</option>
+<option value="num">Outfit # (low → high)</option>
+<option value="hi">Value (high → low)</option>
+<option value="lo">Value (low → high)</option>
+</select>
+<select id="month" aria-label="Month"></select>
+</div>
+<div class="chips" id="chips"></div>
+<div class="bar2">
+<button id="rand" class="ghost sm">🎲 Random fit</button>
+<button id="all" class="ghost sm">Copy shown fits</button>
+<button id="uw" class="ghost sm">👙 Copy underwear</button>
+<button id="favcp" class="ghost sm">Copy favorites</button>
+<button id="exp" class="ghost sm">⬇ Export outfits JSON</button>
+<button id="clr" class="ghost sm">Clear filters</button>
+<span id="shown" aria-live="polite"></span>
+</div>
+<div class="stats" id="stats" aria-live="polite"></div>
+<div class="grid" id="grid"></div>
+<p id="empty" class="note" hidden>No fits match those filters.</p>
+<p class="note">Items are identified from video screenshots. Values are rough US-dollar guesses. “Styled, not visible” means that item wasn’t on screen, so a sensible one was suggested. Socks default to black or white ankle socks; when those wouldn’t suit the fit, matching socks were made up (shown in italics). Bra and panties are also guessed, not visible — matched to the top/bottoms colours and style, 34C, shown in italics. Thongs are used where a tight skirt, leggings or fitted bottoms would show a line; strapless bras where the top is off-shoulder or strapless. Use the 👙 Thong / 💕 Lace / 🤍 Cotton chips to filter by underwear, or “Copy underwear” for the bra/panties list of the fits shown. Press Esc to clear the search. If the same fit shows up in more than one screenshot of the same day or video, the photos are grouped on one card. Tap any value to copy it. ⭐ favorites and the Bank are saved in this browser only.</p>
+<details class="panel addform" id="addform">
+<summary><b>➕ Add an outfit</b> <span class="note">— builds the JSON for the next outfit, ready to paste into <code>outfits.json</code> / <code>data.js</code> (see CONTRIBUTING.md)</span></summary>
+<div class="frm">
+<input id="a-date" type="date" aria-label="Date">
+<input id="a-cap" type="text" placeholder="Caption">
+<input id="a-top" type="text" placeholder="Top">
+<input id="a-bottoms" type="text" placeholder="Bottoms">
+<input id="a-shoes" type="text" placeholder="Shoes">
+<input id="a-socks" type="text" placeholder="Socks">
+<input id="a-bra" type="text" placeholder="Bra — guessed, 34C">
+<input id="a-panties" type="text" placeholder="Panties — guessed">
+<input id="a-value" type="text" placeholder="Value, e.g. $40–70">
+<input id="a-vibe" type="text" placeholder="Vibe">
+<input id="a-weather" type="text" placeholder="Weather, e.g. Cool, 50–65°F">
+<input id="a-acc" type="text" placeholder="Extras / accessories (optional)">
+</div>
+<div class="bar2">
+<button id="a-suggest" class="ghost sm">✨ Suggest underwear</button>
+<button id="a-build" class="go sm">Build JSON</button>
+<button id="a-copy" class="ghost sm">Copy JSON</button>
+<button id="a-dl" class="ghost sm">Download JSON</button>
+</div>
+<textarea id="a-out" rows="6" readonly placeholder="Your new outfit JSON will appear here — copy it into outfits.json and data.js, then run node check-data.mjs."></textarea>
+<p class="note">Suggest underwear picks a thong for tight minis / leggings / fitted shorts, a strapless bra for off-shoulder / strapless / tube / halter tops, lace for date-night / dinner fits, and a sports bra for athletic fits — you can edit the result before building.</p>
+</details>
+</section>
+
+<section id="s" hidden>
+<div class="tools">
+<input id="sq" type="search" placeholder="Search songs…">
+<select id="ssort" aria-label="Sort songs">
+<option value="new">Newest fit first</option>
+<option value="az">A → Z</option>
+<option value="most">Most used</option>
+</select>
+<button id="cs" class="ghost sm">Copy song list</button>
+</div>
+<p class="note legend"><b class="bd s-f">✓</b> full name found (on screen or by search) &nbsp; <b class="bd s-k">≈</b> completed from the visible text, not searched &nbsp; <b class="bd s-q">?</b> still cut off or not found</p>
+<ul class="songs" id="songs"></ul>
+<h2>Cover art only (no song text shown)</h2>
+<ul class="songs" id="cover"></ul>
+<p class="note">Spotify / YouTube links open a search for the song. Titles ending in “…” were cut off on screen.</p>
+</section>
+
+<section id="b" hidden>
+<div class="bank">
+<div class="panel balance">
+<span class="lbl">Bank balance</span>
+<b id="bbal">$0.00</b>
+<small id="bsum"></small>
+<div class="qd"><button data-a="10">+$10</button><button data-a="25">+$25</button><button data-a="50">+$50</button><button data-a="100">+$100</button></div>
+</div>
+
+<div class="panel">
+<h2>New transaction</h2>
+<div class="frm">
+<select id="btype" aria-label="Type"><option value="dep">Deposit</option><option value="wd">Withdraw</option></select>
+<input id="bamt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount">
+<select id="bcat" aria-label="Category"></select>
+<input id="bnote" type="text" placeholder="Note (optional)">
+<input id="bdate" type="date" aria-label="Date">
+<button id="badd" class="go">Add</button>
+</div>
+</div>
+
+<div class="panel">
+<h2>Savings goal</h2>
+<div class="frm">
+<input id="gname" type="text" placeholder="Goal (e.g. New sneakers)">
+<input id="gamt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Target $">
+<button id="gset" class="go">Set goal</button>
+</div>
+<div id="bgoal"></div>
+</div>
+
+<div class="panel">
+<h2>Wardrobe value <small>(from the est. values on every fit)</small></h2>
+<div id="bwar"></div>
+</div>
+
+<div class="panel">
+<h2>Ledger</h2>
+<ul class="ledger" id="bledger"></ul>
+<div class="bar2">
+<button id="bexp" class="ghost sm">Export JSON</button>
+<button id="bimp" class="ghost sm">Import JSON</button>
+<button id="bcopy" class="ghost sm">Copy ledger</button>
+<button id="breset" class="ghost sm warn">Reset bank</button>
+<input id="bfile" type="file" accept="application/json,.json" hidden>
+</div>
+<p class="note">Use “Buy” on any outfit card to spend its midpoint value from your balance (click “Owned ✓” to return it for a refund). The bank is play money and lives in this browser’s storage.</p>
+</div>
+</div>
+</section>
+
+</main>
+<div id="lb" hidden>
+<button class="x" aria-label="Close">✕</button>
+<button class="pv" aria-label="Previous">‹</button>
+<img alt="">
+<button class="nx" aria-label="Next">›</button>
+<div id="lbc"></div>
+</div>
+<button id="top" hidden aria-label="Back to top">↑</button>
+<div id="toast" aria-live="polite"></div>
+<script src="data.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
