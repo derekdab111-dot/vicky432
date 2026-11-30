@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Victoria Jaimes – Outfit Log</title>
-<meta name="description" content="61 outfits from Victoria Jaimes video screenshots: top, bottoms, shoes, socks, guessed bra & panties, estimated value, vibe, weather and sound. Search, filter, copy and a play-money Bank.">
+<meta name="description" content="111 outfits from Victoria Jaimes video screenshots: top, bottoms, shoes, socks, guessed bra & panties, estimated value, vibe, weather and sound. Search, filter, copy and a play-money Bank.">
 <meta property="og:title" content="Victoria Jaimes – Outfit Log">
-<meta property="og:description" content="61 outfits, guessed bra & panties, songs and a Bank. No build, no account — open index.html and it works.">
+<meta property="og:description" content="111 outfits, guessed bra & panties, songs and a Bank. No build, no account — open index.html and it works.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="images/o01a.jpg">
 <meta name="theme-color" content="#d6537b">
@@ -15,20 +15,58 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div id="coverph" hidden></div>
+<div id="stkL" class="stk" aria-hidden="true"></div>
+<div id="stkR" class="stk" aria-hidden="true"></div>
+<button id="custfab" class="ghost" type="button" title="Customize how the site looks">🎨 Customize</button>
+<div id="custpanel" hidden>
+<div class="custhead"><span class="custtitle">🎨 Customize</span><span class="custbtns"><button id="custmin" class="ghost sm" type="button" title="Minimize">—</button><button id="custx" class="ghost sm" type="button" title="Close">✕</button></span></div>
+<div class="custbody">
+<div class="custsec"><span class="clab">Theme</span><button id="theme" class="ghost sm" title="Switch theme"></button></div>
+<div class="customrow">
+<span class="clab">🎨 Color</span><span id="accsw" class="accsw"></span><input type="color" id="accpick" value="#d6537b" title="Pick any color" aria-label="Pick any accent color">
+<span class="clab">✦ Stickers</span><span id="stksw" class="stksw"></span>
+<span class="clab">🔤 Font</span><select id="fontpick" aria-label="Font"><option value="">Georgia (default)</option><option value="system-ui, sans-serif">System</option><option value="'Trebuchet MS', sans-serif">Trebuchet</option><option value="'Palatino Linotype', Palatino, serif">Palatino</option><option value="ui-monospace, monospace">Monospace</option></select>
+</div>
+<div class="rgbrow">
+<span class="clab">RGB</span>
+<label>R <input type="range" id="rgbR" min="0" max="255" value="214" aria-label="Red 0 to 255"><span id="rgbRv">214</span></label>
+<label>G <input type="range" id="rgbG" min="0" max="255" value="83" aria-label="Green 0 to 255"><span id="rgbGv">83</span></label>
+<label>B <input type="range" id="rgbB" min="0" max="255" value="123" aria-label="Blue 0 to 255"><span id="rgbBv">123</span></label>
+<span id="rgbHex" class="rgbhex">#d6537b</span>
+<span class="clab">🌈 Gradient</span><button id="gradBtn" class="ghost sm" type="button">Off</button>
+<input type="color" id="g1" value="#d6537b" title="Gradient start color" aria-label="Gradient start color">
+<input type="color" id="g2" value="#9b5de5" title="Gradient end color" aria-label="Gradient end color">
+<label>∠ <input type="range" id="gang" min="0" max="360" value="135" aria-label="Gradient angle in degrees"><span id="gangVal">135°</span></label>
+</div>
+<div class="bgrow">
+<span class="clab">🖼️ Background</span>
+<span class="seg" id="bgmode"><button data-m="theme" class="on" type="button">Theme</button><button data-m="color" type="button">Color</button><button data-m="gradient" type="button">Gradient</button></span>
+<input type="color" id="bgc1" value="#fff7f9" title="Background color / gradient start" aria-label="Background color">
+<span id="bgc2w" hidden><input type="color" id="bgc2" value="#ffd6e7" title="Gradient end color" aria-label="Gradient end color"></span>
+<label id="bgangw" hidden>∠ <input type="range" id="bgang" min="0" max="360" value="135" aria-label="Background gradient angle"><span id="bgangVal">135°</span></label>
+<span class="clab">Presets</span><span id="bgpre" class="bgpre"></span>
+</div>
+<div class="custsec"><span class="clab">Grid</span><span class="seg" id="density"><button data-d="comfy" class="on" type="button">Comfortable</button><button data-d="compact" type="button">Compact</button><button data-d="list" type="button">List</button></span></div>
+<div class="custsec"><span class="clab">Cards</span><span class="seg" id="cardstyle"><button data-s="round" class="on" type="button">Rounded</button><button data-s="sharp" type="button">Sharp</button><button data-s="shadow" type="button">Shadow</button><button data-s="minimal" type="button">Minimal</button></span></div>
+</div>
+</div>
 <header>
-<div class="hrow"><h1>Victoria Jaimes · Outfit Log</h1><button id="theme" class="ghost sm" title="Switch theme"></button></div>
+<div class="hrow"><h1>Victoria Jaimes · Outfit Log</h1></div>
 <p id="count"></p>
 </header>
 <nav id="tabs">
 <button class="on" data-t="o">Outfits</button>
 <button data-t="s">Songs</button>
 <button data-t="b">Bank</button>
+<button data-t="i">📊 Insights</button>
+<button data-t="l">📋 Update log</button>
 </nav>
 <main>
 
 <section id="o">
 <div class="tools">
-<input id="q" type="search" placeholder="Search fits: color, vibe, item, song…  ( / )">
+<input id="q" type="search" placeholder="Search fits: color, vibe, item, song…  ( / to search · r for random)">
 <select id="sort" aria-label="Sort">
 <option value="new">Newest first</option>
 <option value="old">Oldest first</option>
@@ -41,19 +79,34 @@
 <div class="chips" id="chips"></div>
 <div class="bar2">
 <button id="rand" class="ghost sm">🎲 Random fit</button>
+<select id="randrule" aria-label="Random rule"><option value="any">Any fit</option><option value="notbought">Not bought yet</option><option value="fav">Favorites only</option><option value="want">Wishlist only</option></select>
+<button id="printlook" class="ghost sm">🖨️ Print lookbook</button>
+<button id="slideshow" class="ghost sm">▶️ Slideshow</button>
+<button id="pdflb" class="ghost sm">📄 PDF lookbook</button>
+<label class="ghost sm filebtn">📷 Add by photo<input id="photofind" type="file" accept="image/*" hidden></label>
+<button id="selmode" class="ghost sm">☑️ Select</button>
 <button id="all" class="ghost sm">Copy shown fits</button>
 <button id="uw" class="ghost sm">👙 Copy underwear</button>
 <button id="favcp" class="ghost sm">Copy favorites</button>
 <button id="exp" class="ghost sm">⬇ Export outfits JSON</button>
+<button id="imp" class="ghost sm">⬆ Import added outfits</button>
+<input id="ofile" type="file" accept="application/json,.json" hidden>
+<button id="bkup" class="ghost sm">⬇ Backup everything</button>
+<button id="brst" class="ghost sm">⬆ Restore backup</button>
+<input id="bkfile" type="file" accept="application/json,.json" hidden>
 <button id="clr" class="ghost sm">Clear filters</button>
 <span id="shown" aria-live="polite"></span>
 </div>
 <div class="stats" id="stats" aria-live="polite"></div>
+<div id="vibes" class="vibes" aria-live="polite"></div>
+<div class="panel ootd" id="ootd" hidden></div>
+<div id="otd" hidden></div>
+<div class="panel" id="drip"><h2>🔔 Daily drip</h2><p class="note">Get the Outfit of the Day as a notification every day.</p><div class="frm"><input type="time" id="dript" value="09:00" aria-label="Reminder time"><button id="dripbtn" class="ghost sm">Remind me</button><span id="dripstate" class="note"></span></div></div>
 <div class="grid" id="grid"></div>
 <p id="empty" class="note" hidden>No fits match those filters.</p>
-<p class="note">Items are identified from video screenshots. Values are rough US-dollar guesses. “Styled, not visible” means that item wasn’t on screen, so a sensible one was suggested. Socks default to black or white ankle socks; when those wouldn’t suit the fit, matching socks were made up (shown in italics). Bra and panties are also guessed, not visible — matched to the top/bottoms colours and style, 34C, shown in italics. Thongs are used where a tight skirt, leggings or fitted bottoms would show a line; strapless bras where the top is off-shoulder or strapless. Use the 👙 Thong / 💕 Lace / 🤍 Cotton chips to filter by underwear, or “Copy underwear” for the bra/panties list of the fits shown. Press Esc to clear the search. If the same fit shows up in more than one screenshot of the same day or video, the photos are grouped on one card. Tap any value to copy it. ⭐ favorites and the Bank are saved in this browser only.</p>
+<p class="note">Items are identified from video screenshots. Values are rough US-dollar guesses. “Styled, not visible” means that item wasn’t on screen, so a sensible one was suggested. Socks default to black or white ankle socks; when those wouldn’t suit the fit, matching socks were made up (shown in italics). Bra and panties are also guessed, not visible — matched to the top/bottoms colours and style, 34C, shown in italics. Thongs are used where a tight skirt, leggings or fitted bottoms would show a line; strapless bras where the top is off-shoulder or strapless. Use the 👙 Thong / 💕 Lace / 🤍 Cotton chips to filter by underwear, or “Copy underwear” for the bra/panties list of the fits shown. Press Esc to clear the search. If the same fit shows up in more than one screenshot of the same day or video, the photos are grouped on one card. Tap any value to copy it. ⭐ favorites and the Bank are saved in this browser only — “⬇ Backup everything” saves your added outfits, favorites and Bank in one file, and “⬆ Restore backup” brings them all back on another browser.</p>
 <details class="panel addform" id="addform">
-<summary><b>➕ Add an outfit</b> <span class="note">— builds the JSON for the next outfit, ready to paste into <code>outfits.json</code> / <code>data.js</code> (see CONTRIBUTING.md)</span></summary>
+<summary><b>➕ Add an outfit</b> <span class="note">— 💾 Save it straight into the site (stays in this browser), or build the JSON to paste into <code>outfits.json</code> / <code>data.js</code> (see CONTRIBUTING.md)</span></summary>
 <div class="frm">
 <input id="a-date" type="date" aria-label="Date">
 <input id="a-cap" type="text" placeholder="Caption">
@@ -67,15 +120,18 @@
 <input id="a-vibe" type="text" placeholder="Vibe">
 <input id="a-weather" type="text" placeholder="Weather, e.g. Cool, 50–65°F">
 <input id="a-acc" type="text" placeholder="Extras / accessories (optional)">
+<input id="a-photo" type="text" placeholder="Photo URL (optional — or use 📷 Add by photo)">
 </div>
 <div class="bar2">
 <button id="a-suggest" class="ghost sm">✨ Suggest underwear</button>
-<button id="a-build" class="go sm">Build JSON</button>
+<button id="a-save" class="go sm">💾 Save outfit</button>
+<button id="a-build" class="ghost sm">Build JSON</button>
 <button id="a-copy" class="ghost sm">Copy JSON</button>
 <button id="a-dl" class="ghost sm">Download JSON</button>
 </div>
-<textarea id="a-out" rows="6" readonly placeholder="Your new outfit JSON will appear here — copy it into outfits.json and data.js, then run node check-data.mjs."></textarea>
-<p class="note">Suggest underwear picks a thong for tight minis / leggings / fitted shorts, a strapless bra for off-shoulder / strapless / tube / halter tops, lace for date-night / dinner fits, and a sports bra for athletic fits — you can edit the result before building.</p>
+<textarea id="a-out" rows="6" readonly placeholder="“Save outfit” puts it straight in the grid. “Build JSON” puts the JSON here instead — copy it into outfits.json and data.js, then run node check-data.mjs."></textarea>
+<div id="added-list" class="addedlist" aria-live="polite"></div>
+<p class="note">Suggest underwear picks a thong for tight minis / leggings / fitted shorts, a strapless bra for off-shoulder / strapless / tube / halter tops, lace for date-night / dinner fits, and a sports bra for athletic fits — you can edit the result before saving. Saved outfits live in this browser only (like favorites and the Bank): they show up in the grid, filters, stats and “Export outfits JSON”, and you can delete them from their card or from the list above. To make one permanent for everyone, use “Build JSON”, paste it into <code>outfits.json</code> and <code>data.js</code>, add the photo to <code>victoria-photos/</code>, run <code>python3 build-sprites.py</code> to rebuild the sprite sheets, and run <code>node check-data.mjs</code>. If you clear site data or switch browsers, “⬆ Import added outfits” restores your saved outfits from an “Export outfits JSON” file (or a single outfit JSON) — the 111 originals are skipped, anything already here is skipped, and a clash gets the next free number. That only brings back outfits, though: favorites and the Bank stay behind. “⬇ Backup everything” / “⬆ Restore backup” is the full version — one file with your added outfits, your ⭐ favorites and your Bank (transactions + goal), so a fresh browser comes back exactly as you left it.</p>
 </details>
 </section>
 
@@ -118,6 +174,18 @@
 </div>
 
 <div class="panel">
+<h2>💸 Expenses <small>(spend from your Bank — simpler than a withdrawal)</small></h2>
+<div class="frm">
+<input id="eamt" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Amount">
+<select id="ecat" aria-label="Expense category"></select>
+<input id="enote" type="text" placeholder="What was it? (optional)">
+<button id="ebtn" class="go">Log expense</button>
+</div>
+<div id="bexp-stats"></div>
+<p class="note">One tap, no date to pick — it logs for today and comes straight off your balance. If you don't have enough, it stops you. Delete an expense in the Ledger below to refund it.</p>
+</div>
+
+<div class="panel">
 <h2>Savings goal</h2>
 <div class="frm">
 <input id="gname" type="text" placeholder="Goal (e.g. New sneakers)">
@@ -133,6 +201,11 @@
 </div>
 
 <div class="panel">
+<h2>💭 Wishlist <small>(fits you want to buy next — tap 💭 Want on any card)</small></h2>
+<div id="bwant"></div>
+</div>
+
+<div class="panel">
 <h2>Ledger</h2>
 <ul class="ledger" id="bledger"></ul>
 <div class="bar2">
@@ -142,19 +215,33 @@
 <button id="breset" class="ghost sm warn">Reset bank</button>
 <input id="bfile" type="file" accept="application/json,.json" hidden>
 </div>
-<p class="note">Use “Buy” on any outfit card to spend its midpoint value from your balance (click “Owned ✓” to return it for a refund). The bank is play money and lives in this browser’s storage.</p>
+<p class="note">Use “Buy” on any outfit card to spend its midpoint value from your balance (click “Owned ✓” to return it for a refund). Expenses work the same way — deleting one in the Ledger puts the money back. The bank is play money and lives in this browser’s storage.</p>
 </div>
 </div>
 </section>
 
+<section id="i" hidden>
+<div id="insights"></div>
+</section>
+
+<section id="l" hidden>
+<div id="updatelog"></div>
+</section>
+
 </main>
+<div id="bulkbar" hidden><span id="bulkcount"></span><button data-bulk="fav" class="ghost sm">⭐ Favorite all</button><button data-bulk="want" class="ghost sm">💭 Want all</button><button data-bulk="copy" class="ghost sm">📋 Copy all</button><button data-bulk="buy" class="ghost sm">🛒 Buy all</button><button data-bulk="clear" class="ghost sm">✕ Clear</button></div>
 <div id="lb" hidden>
 <button class="x" aria-label="Close">✕</button>
+<button id="lbplay" aria-label="Play or pause slideshow">▶</button>
 <button class="pv" aria-label="Previous">‹</button>
-<img alt="">
+<div id="lbimg" class="ph" role="img" aria-label="Photo"></div>
 <button class="nx" aria-label="Next">›</button>
 <div id="lbc"></div>
 </div>
+<div id="cmpov" hidden>
+<div class="cmpbox"><button class="x" aria-label="Close">✕</button><div id="cmpin"></div></div>
+</div>
+<div id="confetti" aria-hidden="true"></div>
 <button id="top" hidden aria-label="Back to top">↑</button>
 <div id="toast" aria-live="polite"></div>
 <script src="data.js" defer></script>

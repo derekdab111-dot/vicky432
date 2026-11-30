@@ -4,7 +4,7 @@ No build step, no dependencies. Edit the data, run the check, open the site.
 
 ## Add an outfit
 
-1. Add the next `n` (62 is next) to **both** `outfits.json` and `data.js` — they must stay identical. Or use the in-site "Add an outfit" form at the bottom of the Outfits tab: it builds the JSON for you, ready to paste in.
+1. Quickest way: use the in-site "Add an outfit" form at the bottom of the Outfits tab and hit "💾 Save outfit" — it goes straight into the grid in that browser. To make it permanent for everyone, add the next `n` (62 is next) to **both** `outfits.json` and `data.js` — they must stay identical. The form's "Build JSON" builds the JSON for you, ready to paste in. Saved-in-browser outfits are stored in localStorage (`vj_added`) and are *not* in the two data files, so "Export outfits JSON" is the way to get them back out as a file.
 2. Crop the screenshot to 620×1063 (status/search bar and comment bar removed) and save it as `images/o62a.jpg` (extra angle: `o62b.jpg`). Put the clearest photo first in `imgs`.
 3. Run the check:
 
@@ -36,7 +36,7 @@ It verifies the two data files match, every outfit has a top/bottoms/shoes/socks
 
 - `index.html` — structure, tabs, forms. `style.css` — all styling. `app.js` — rendering, filters, Bank, lightbox. `data.js` — `window.OUTFITS`, same data as `outfits.json`.
 - Keep it dependency-free and vanilla. No framework, no build.
-- The Bank, favorites, theme, sort and last tab are saved in the browser's localStorage only — nothing leaves the device.
+- The Bank, favorites, theme, sort, last tab and any outfits you saved with "Save outfit" are saved in the browser's localStorage only — nothing leaves the device.
 
 ## Privacy
 
