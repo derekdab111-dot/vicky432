@@ -1,4 +1,4 @@
-# Victoria Jaimes · Outfit Log (V27 — GitHub-friendly sprite sheets)
+# Victoria Jaimes · Outfit Log (V28 — Mobile-friendly)
 
 A static, no-build website that catalogs outfits from video screenshots: top, bottoms, shoes, socks, bra, panties, estimated value, vibe, weather, day, and sound. Plus a Songs tab and a Bank tab. Every fit links to its screenshots, and every field is click-to-copy.
 
@@ -32,6 +32,12 @@ python3 -m http.server
     # the 125 outfit photos live on the sheets, 12 per sheet (3 cols × 4 rows);
     # the originals are kept in victoria-photos/ (not in the repo)
 ```
+
+## What's new in V28
+- **📱 Mobile-friendly:** the card's 9 buttons now wrap instead of getting clipped off the edge (they were cut off on every screen, worst on a phone), the grid's 300px minimum no longer overflows narrow phones, and the title clears the corner stickers.
+- **Phone patterns:** tabs swipe in one row instead of wrapping, search goes full width, inputs are 16px so iOS stops zooming in when you tap one, and tap targets are 40px on touch screens.
+- **Stacked layouts:** the Outfit of the Day photo goes full width, compare and list view stack to one column, and the back-to-top button sits above the 🎨 Customize button instead of hiding behind it.
+- **Nothing else changed:** all 111 outfits, V27's sprite sheets (26 files, GitHub-friendly), V26's customize pop-up, V25's working song previews, V24's cover photo, V23's worn-it counter / poll / roulette, V22's daily drip / bulk select / price tracker, V21's PDF lookbook / custom fonts / card styles, V20's fit notes / add by photo / duplicate detector, V19's achievements / share as image / grid density, V18's slideshow / on this day, V17's calendar / compare / mix and match, V16's Complete the look / printable lookbook / shop the look, V15's custom backgrounds, V14's Update Log / Insights / Wishlist / shortcuts, V13's RGB sliders + header gradient, V12's Outfit of the Day / confetti / vibe donut / favorite stamps, V11 colors + corner stickers, Bank + Expenses, backup/restore, import, save/export and filters all work as before.
 
 ## What's new in V27
 - **📦 GitHub-friendly:** the site was 142 files and GitHub's web uploader caps at 100 files per upload. All 125 outfit photos now live on 11 sprite sheets (`images/sheet-01.jpg` … `sheet-11.jpg`, 12 photos per sheet, 3 cols × 4 rows), so the whole site is **26 files** — drag the entire folder into GitHub in one go.

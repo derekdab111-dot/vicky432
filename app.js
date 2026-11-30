@@ -661,6 +661,7 @@ $("#ootd").addEventListener("click",function(e){
    The log is a plain list of what changed in every version, newest first —
    it lives in the code so it ships with the site and never needs the internet. */
 var UPDATES=[
+{v:"V28",date:"Nov 29, 2026",items:["📱 Mobile-friendly — the card's 9 buttons now wrap instead of getting clipped, the grid fits narrow phones, tabs swipe in one row, search goes full width, the title clears the corner stickers, and inputs are 16px so iOS stops zooming on focus","Bigger tap targets on touch screens (40px buttons), the Outfit of the Day photo goes full width, compare and list view stack to one column, and the back-to-top button sits above the Customize button instead of hiding behind it"]},
 {v:"V27",date:"Nov 29, 2026",items:["📦 GitHub-friendly — all 125 outfit photos now live on 11 sprite sheets, so the whole site is ~40 files and uploads to GitHub in one go (the web uploader caps at 100 files)","Nothing looks different — every photo, card, lightbox, cover, compare, poll and lookbook reads from the same sheets; run python3 build-sprites.py to rebuild them when photos are added"]},
 {v:"V26",date:"Nov 29, 2026",items:["🎨 All customization is now one pop-up panel — tap the 🎨 Customize button (bottom right) to open it, — to minimize it to a little bar, ✕ to close it; it remembers how you left it","Theme, accent color, RGB sliders, header gradient, background, font, stickers, grid density and card style all live in the panel now — the header and toolbar are clean"]},
 {v:"V25",date:"Nov 29, 2026",items:["▶ Song previews that actually work — the search is cleaned up, results are checked against the real title and artist (no more wrong songs), Deezer backs up iTunes when it misses, and the player is started properly instead of relying on autoplay","TikTok “Original sound” entries now open a YouTube search for the sound instead of saying no preview was found"]},
@@ -689,7 +690,7 @@ var UPDATES=[
 {v:"V2",date:"Nov 27, 2026",items:["The original 61-outfit log — top, bottoms, shoes, socks, value, vibe, weather and songs"]}];
 function renderLog(){
  var el=$("#updatelog");if(!el)return;
- el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V27</b> — '+O.length+' outfits and counting.</p>'+
+ el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V28</b> — '+O.length+' outfits and counting.</p>'+
  UPDATES.map(function(u,i){return '<div class="logv"><h3>'+u.v+(i===0?'<span class="latest">Latest</span>':"")+'</h3><div class="vdate">'+u.date+'</div><ul>'+u.items.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"}).join("")+"</div>"}
 function renderInsights(){
  var el=$("#insights");if(!el)return;

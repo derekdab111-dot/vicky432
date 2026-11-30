@@ -250,6 +250,40 @@ h2 small{font:400 .75rem system-ui,sans-serif;color:var(--mute)}
 #custpanel.min{max-height:none}
 @media print{nav,.tools,.chips,.bar2,#top,#theme,.ov,.cp,.ths,#toast,.stk,.customrow,.rgbrow,.bgrow,#coverph,#confetti,#custpanel,#custfab{display:none!important}body{background:#fff;color:#000}.grid{grid-template-columns:repeat(2,1fr)}.card{break-inside:avoid}}
 
+/* V28: mobile-friendly — the card's 9 buttons never wrapped (they were
+   clipped by the card on every screen, worst on a phone), the grid's 300px
+   minimum overflowed narrow phones, the title collided with the corner
+   stickers, the back-to-top button hid behind the Customize button, and
+   sub-16px inputs make iOS zoom on focus. All fixed below. */
+.row .btns{flex-wrap:wrap}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+html,body{overflow-x:hidden}
+#top{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+@media (max-width:600px){
+ header{padding:56px 16px 14px}
+ h1{font-size:1.5rem}
+ nav{flex-wrap:nowrap;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+ nav::-webkit-scrollbar{display:none}
+ nav button{flex:none;padding:8px 14px}
+ main{padding:12px 12px 60px}
+ .tools input[type=search]{flex-basis:100%}
+ .tools select{flex:1;min-width:0}
+ input,select,textarea{font-size:16px}
+ .ootd{flex-direction:column;align-items:flex-start;gap:10px}
+ .ootd .ph{width:100%;height:auto;aspect-ratio:3/4}
+ .cmpcols{grid-template-columns:1fr}
+ #grid.list .card{grid-template-columns:1fr}
+ #custpanel{right:8px;bottom:8px;max-width:calc(100vw - 16px)}
+ #custfab{right:8px;bottom:8px}
+}
+@media (pointer:coarse){
+ nav button,.bar2 button,.cp,.tools button,.qd button,.frm button{min-height:40px}
+ .chips button{padding:8px 14px}
+ .seg button{padding:8px 12px}
+ .stksw button{padding:8px 12px}
+ .ov{width:40px;height:40px}
+}
+
 /* V6: outfits added in the browser */
 .card.added{outline:2px dashed var(--acc);outline-offset:-2px}
 .addedtag{font-size:.72rem;color:var(--acc);border:1px solid var(--acc);border-radius:999px;padding:1px 8px;white-space:nowrap}
