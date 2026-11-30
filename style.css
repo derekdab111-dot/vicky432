@@ -154,18 +154,18 @@ h2 small{font:400 .75rem system-ui,sans-serif;color:var(--mute)}
 .ledger .rm{border:0;background:none;color:var(--mute);cursor:pointer;font-size:1rem;padding:2px 6px}
 .ledger .none{display:block;color:var(--mute);border:0}
 /* lightbox / misc */
-#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:20;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.9);display:flex;align-items:center;justify-content:center;z-index:38;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
 #lbimg{height:min(88vh,746px);aspect-ratio:3/4;max-width:92vw;border-radius:8px;cursor:pointer;margin:0 auto}
 #lb button{position:absolute;border:0;background:rgba(255,255,255,.16);color:#fff;width:46px;height:46px;border-radius:50%;font-size:1.5rem;cursor:pointer;line-height:1}
 #lb .x{top:calc(12px + env(safe-area-inset-top,0px));right:12px}
-#lb .pv{left:8px;top:50%}#lb .nx{right:8px;top:50%}
+#lb .pv{left:8px;top:50%;transform:translateY(-50%)}#lb .nx{right:8px;top:50%;transform:translateY(-50%)}
 #lbplay{top:calc(12px + env(safe-area-inset-top,0px));right:70px}
 .prevbox{margin-top:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .prevbox audio{max-width:100%}
 .prevx{padding:2px 8px}
 #lbc{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom,0px));left:0;right:0;text-align:center;color:#fff;font:.85rem system-ui,sans-serif}
 #top{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:1.2rem;cursor:pointer;z-index:10;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--acc);color:#fff;padding:8px 18px;border-radius:999px;font:600 .85rem system-ui,sans-serif;opacity:0;transition:.2s;pointer-events:none;z-index:30;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--acc);color:#fff;padding:8px 18px;border-radius:999px;font:600 .85rem system-ui,sans-serif;opacity:0;transition:.2s;pointer-events:none;z-index:45;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 [hidden]{display:none!important}
 .btns .want.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -176,7 +176,7 @@ h2 small{font:400 .75rem system-ui,sans-serif;color:var(--mute)}
 .cal{display:flex;flex-wrap:wrap;gap:3px}
 .cald{width:20px;height:20px;font-size:.65rem;display:grid;place-items:center;border-radius:4px;background:var(--chip);color:var(--mute)}
 .cald.on{background:var(--acc);color:#fff;cursor:pointer;font-weight:700}
-#cmpov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:25;display:grid;place-items:center;padding:16px}
+#cmpov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:38;display:grid;place-items:center;padding:16px}
 #cmpov[hidden]{display:none}
 .cmpbox{background:var(--card);border-radius:14px;max-width:900px;width:100%;padding:16px;position:relative;max-height:90vh;overflow:auto}
 .cmpbox .x{position:absolute;top:10px;right:12px;border:0;background:none;font-size:1.2rem;cursor:pointer;color:var(--ink)}
@@ -283,6 +283,16 @@ html,body{overflow-x:hidden}
  .stksw button{padding:8px 12px}
  .ov{width:40px;height:40px}
 }
+
+/* V30: the big bug-fix update — dense grid is 2 columns on phones, thumbnails
+   are 48px tap targets on touch screens, and a "No photo" block for fits
+   without a photo. */
+.noph{aspect-ratio:3/4;border-radius:10px;background:var(--chip);color:var(--mute);display:flex;align-items:center;justify-content:center;font:600 .9rem system-ui,sans-serif}
+@media (max-width:600px){#grid.dense{grid-template-columns:repeat(2,1fr)}}
+@media (pointer:coarse){.ths .ph{width:48px;height:64px}}
+
+/* V29: UI size adjuster — the slider in the Customize panel. */
+#uiscale{width:140px;accent-color:var(--acc)}
 
 /* V6: outfits added in the browser */
 .card.added{outline:2px dashed var(--acc);outline-offset:-2px}

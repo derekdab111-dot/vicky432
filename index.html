@@ -23,6 +23,7 @@
 <div class="custhead"><span class="custtitle">🎨 Customize</span><span class="custbtns"><button id="custmin" class="ghost sm" type="button" title="Minimize">—</button><button id="custx" class="ghost sm" type="button" title="Close">✕</button></span></div>
 <div class="custbody">
 <div class="custsec"><span class="clab">Theme</span><button id="theme" class="ghost sm" title="Switch theme"></button></div>
+<div class="custsec"><span class="clab">🔍 UI size</span><input type="range" id="uiscale" min="80" max="130" step="5" value="100" aria-label="UI size percent"><span id="uiscaleVal" class="rgbhex">100%</span><button id="uiscaleReset" class="ghost sm" type="button" title="Reset UI size to 100%">↺ Reset</button></div>
 <div class="customrow">
 <span class="clab">🎨 Color</span><span id="accsw" class="accsw"></span><input type="color" id="accpick" value="#d6537b" title="Pick any color" aria-label="Pick any accent color">
 <span class="clab">✦ Stickers</span><span id="stksw" class="stksw"></span>
@@ -66,7 +67,7 @@
 
 <section id="o">
 <div class="tools">
-<input id="q" type="search" placeholder="Search fits: color, vibe, item, song…  ( / to search · r for random)">
+<input id="q" type="search" enterkeyhint="search" placeholder="Search fits: color, vibe, item, song…  ( / to search · r for random)">
 <select id="sort" aria-label="Sort">
 <option value="new">Newest first</option>
 <option value="old">Oldest first</option>
@@ -137,7 +138,7 @@
 
 <section id="s" hidden>
 <div class="tools">
-<input id="sq" type="search" placeholder="Search songs…">
+<input id="sq" type="search" enterkeyhint="search" placeholder="Search songs…">
 <select id="ssort" aria-label="Sort songs">
 <option value="new">Newest fit first</option>
 <option value="az">A → Z</option>

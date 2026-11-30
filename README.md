@@ -1,4 +1,4 @@
-# Victoria Jaimes · Outfit Log (V28 — Mobile-friendly)
+# Victoria Jaimes · Outfit Log (V30 — The big bug-fix update)
 
 A static, no-build website that catalogs outfits from video screenshots: top, bottoms, shoes, socks, bra, panties, estimated value, vibe, weather, day, and sound. Plus a Songs tab and a Bank tab. Every fit links to its screenshots, and every field is click-to-copy.
 
@@ -32,6 +32,20 @@ python3 -m http.server
     # the 125 outfit photos live on the sheets, 12 per sheet (3 cols × 4 rows);
     # the originals are kept in victoria-photos/ (not in the repo)
 ```
+
+## What's new in V30 — the big bug-fix update
+- **▶ Song previews:** only one plays at a time now, a second click while it's searching doesn't start a second search, and a search that finishes after you moved on no longer pops a player back in.
+- **📑 Tabs:** the tab you were on (Outfits, Songs, Bank, Insights or Update Log) comes back on reload — Insights and the Update Log were landing back on Outfits.
+- **🏦 Bank import:** importing a bank file asks first instead of silently wiping your Bank, and an empty import can't wipe it.
+- **🔍 Similar:** only clears your filters when there's actually something similar to show — a fit with no matching vibe or colors used to show all 111 and claim they were similar.
+- **🖼️ No photo:** fits with no photo show a "No photo" block instead of a broken image — in cards, the lightbox (tapping it no longer opens some other fit's photo), Mix & Match, the poll and the lookbook. A photo that fails to load becomes "No photo" too.
+- **🗑️ Delete cleanup:** deleting an added outfit now removes it from favorites, wishlist, notes, worn counts, cover photo and poll, and a boot-time prune clears any stale refs already sitting in storage.
+- **💾 Downloads:** the file link is in the page when it taps, so exports, backups and lookbooks download on iOS Safari too.
+- **📱 Mobile QoLs:** dense grid is 2 columns on phones, thumbnails are 48px tap targets, the lightbox and compare sit above the Customize button, prev/next buttons are centered on the photo, search keyboards show a Search key, and back-to-top appears sooner on phones.
+- **Also fixed:** a lone "$40" price is worth $40 (it was $0), a value with no $ in it falls back to "$40–70", importing an edited original no longer silently drops it, and the notification permission prompt can't crash on older browsers.
+
+## What's new in V29
+- **🔍 UI size adjuster:** a slider in the 🎨 Customize panel scales the whole interface from 80% to 130% — cards, photos, text, buttons, everything — so you can make it bigger on a phone or smaller on a big screen. It saves per browser, and ↺ Reset puts it straight back to 100%.
 
 ## What's new in V28
 - **📱 Mobile-friendly:** the card's 9 buttons now wrap instead of getting clipped off the edge (they were cut off on every screen, worst on a phone), the grid's 300px minimum no longer overflows narrow phones, and the title clears the corner stickers.
