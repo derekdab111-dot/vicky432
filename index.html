@@ -86,27 +86,39 @@
 <div id="hint" class="panel hint" hidden><span>👋 New here? Press <b>/</b> to search, <b>r</b> for a random fit, tap any value to copy it, and tap 🎨 Customize to make it yours.</span><button id="hintx" class="ghost sm" type="button" aria-label="Dismiss hint">✕</button></div>
 <div class="chips" id="chips"></div>
 <div class="bar2">
-<button id="rand" class="ghost sm">🎲 Random fit</button>
+<div class="menuwrap">
+<button id="menubtn" class="ghost sm" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="menu">☰ Menu</button>
+<div id="menu" role="menu" aria-label="Actions" hidden>
+<button id="rand" class="ghost sm" type="button" role="menuitem">🎲 Random fit</button>
 <select id="randrule" aria-label="Random rule"><option value="any">Any fit</option><option value="notbought">Not bought yet</option><option value="fav">Favorites only</option><option value="want">Wishlist only</option></select>
-<button id="printlook" class="ghost sm">🖨️ Print lookbook</button>
-<button id="slideshow" class="ghost sm">▶️ Slideshow</button>
-<button id="pdflb" class="ghost sm">📄 PDF lookbook</button>
-<label class="ghost sm filebtn">📷 Add by photo<input id="photofind" type="file" accept="image/*" hidden></label>
-<button id="selmode" class="ghost sm">☑️ Select</button>
-<button id="all" class="ghost sm">Copy shown fits</button>
-<button id="uw" class="ghost sm">👙 Copy underwear</button>
-<button id="favcp" class="ghost sm">Copy favorites</button>
-<button id="exp" class="ghost sm">⬇ Export outfits JSON</button>
-<button id="imp" class="ghost sm">⬆ Import added outfits</button>
+<button id="spin" class="ghost sm" type="button" role="menuitem">🎡 Spin</button>
+<button id="bjopen" class="ghost sm" type="button" role="menuitem">🃏 Blackjack</button>
+<button id="casinoopen" class="ghost sm" type="button" role="menuitem">🎰 Casino</button>
+<div class="menusep" role="separator"></div>
+<button id="printlook" class="ghost sm" type="button" role="menuitem">🖨️ Print lookbook</button>
+<button id="slideshow" class="ghost sm" type="button" role="menuitem">▶️ Slideshow</button>
+<button id="pdflb" class="ghost sm" type="button" role="menuitem">📄 PDF lookbook</button>
+<label class="ghost sm filebtn" tabindex="0" role="menuitem">📷 Add by photo<input id="photofind" type="file" accept="image/*" hidden></label>
+<div class="menusep" role="separator"></div>
+<button id="selmode" class="ghost sm" type="button" role="menuitem">☑️ Select</button>
+<button id="selall" class="ghost sm" type="button" role="menuitem">Select all shown</button>
+<div class="menusep" role="separator"></div>
+<button id="all" class="ghost sm" type="button" role="menuitem">Copy shown fits</button>
+<button id="uw" class="ghost sm" type="button" role="menuitem">👙 Copy underwear</button>
+<button id="favcp" class="ghost sm" type="button" role="menuitem">Copy favorites</button>
+<button id="exp" class="ghost sm" type="button" role="menuitem">⬇ Export outfits JSON</button>
+<button id="imp" class="ghost sm" type="button" role="menuitem">⬆ Import added outfits</button>
 <input id="ofile" type="file" accept="application/json,.json" hidden>
-<button id="bkup" class="ghost sm">⬇ Backup everything</button>
-<button id="brst" class="ghost sm">⬆ Restore backup</button>
+<button id="bkup" class="ghost sm" type="button" role="menuitem">⬇ Backup everything</button>
+<button id="brst" class="ghost sm" type="button" role="menuitem">⬆ Restore backup</button>
 <input id="bkfile" type="file" accept="application/json,.json" hidden>
-<button id="viewtoggle" class="ghost sm">☰ List view</button>
-<button id="expfav" class="ghost sm">⬇ Export favorites</button>
-<button id="shortbtn" class="ghost sm">⌨️ Shortcuts</button>
-<button id="selall" class="ghost sm">Select all shown</button>
-<button id="clr" class="ghost sm">Clear filters</button>
+<div class="menusep" role="separator"></div>
+<button id="viewtoggle" class="ghost sm" type="button" role="menuitem">☰ List view</button>
+<button id="expfav" class="ghost sm" type="button" role="menuitem">⬇ Export favorites</button>
+<button id="shortbtn" class="ghost sm" type="button" role="menuitem">⌨️ Shortcuts</button>
+<button id="clr" class="ghost sm" type="button" role="menuitem">Clear filters</button>
+</div>
+</div>
 <span id="shown" aria-live="polite"></span>
 </div>
 <div class="stats" id="stats" aria-live="polite"></div>
@@ -173,6 +185,7 @@
 <b id="bbal">$0.00</b>
 <small id="bsum"></small>
 <div class="qd"><button data-a="10">+$10</button><button data-a="25">+$25</button><button data-a="50">+$50</button><button data-a="100">+$100</button></div>
+<div class="dailyrow"><button id="dailybtn" class="go" type="button">🎁 Daily bonus</button><span id="dailymsg" class="note" aria-live="polite"></span></div>
 </div>
 
 <div class="panel">
@@ -266,10 +279,90 @@
 <dt>w</dt><dd>Toggle the Wishlist filter</dd>
 <dt>c</dt><dd>Clear all filters</dd>
 <dt>?</dt><dd>This list</dd>
+<dt>H / S / D</dt><dd>Hit / Stand / Double down (in the casino)</dd>
+<dt>R</dt><dd>Rebet / deal (in the casino)</dd>
 <dt>Esc</dt><dd>Clear search / close the lightbox</dd>
 <dt>← →</dt><dd>Previous / next photo in the lightbox</dd>
 <dt>Enter</dt><dd>Open the focused photo in the lightbox</dd>
 </dl></div>
+</div>
+<div id="wheelov" hidden>
+<div class="cmpbox wheelbox"><button class="x" aria-label="Close">✕</button>
+<h2>🎡 Spin the wheel</h2>
+<p class="note">12 fits, one spin — where the wheel stops, that's your fit.</p>
+<div class="wheelwrap"><span class="wheelptr" aria-hidden="true">▼</span>
+<svg id="wheel" viewBox="0 0 320 320" role="img" aria-label="Spin wheel with 12 outfit slices"></svg>
+<div class="wheelhub" aria-hidden="true">🎡</div>
+</div>
+<div class="wheelctl">
+<select id="wheelrule" aria-label="Spin rule"><option value="any">Any fit</option><option value="notbought">Not bought yet</option><option value="fav">Favorites only</option><option value="want">Wishlist only</option></select>
+<button id="spinbtn" class="go" type="button">SPIN</button>
+</div>
+<p id="wheelmsg" class="note" aria-live="polite"></p>
+<div id="wheelres" class="wheelres" aria-live="polite" hidden></div>
+<div id="wheelhist" class="wheelhist" aria-live="polite"></div>
+</div>
+</div>
+<div id="bjov" hidden>
+<div class="cmpbox bjbox casinobox"><button class="x" aria-label="Close">✕</button>
+<h2>🎰 Casino</h2>
+<p class="note">Blackjack, slots, coin flip and dice — bets come from your Bank, or play Practice with shared fun chips.</p>
+<div class="casinobal"><span class="seg" id="bjmodeseg"><button data-m="bank" class="on" type="button">Bank</button><button data-m="practice" type="button">Practice</button></span><span id="bjbal" class="note" aria-live="polite"></span></div>
+<div class="casinotabs seg" id="casinotabs" role="tablist" aria-label="Casino games">
+<button data-cas="bj" class="on" type="button" role="tab">🃏 Blackjack</button>
+<button data-cas="slots" type="button" role="tab">🎰 Slots</button>
+<button data-cas="coin" type="button" role="tab">🪙 Coin Flip</button>
+<button data-cas="dice" type="button" role="tab">🎲 Dice</button>
+</div>
+<div id="cas-bj" class="caspane">
+<p class="note">Beat the dealer to 21. A win pays 2:1, blackjack pays 2.5×. Insurance when the dealer shows an Ace; surrender before your first hit.</p>
+<p class="note" id="bjpay"></p>
+<div class="bjbet"><label>Bet $<input id="bjbet" type="number" min="1" step="1" inputmode="numeric" value="10" aria-label="Bet amount"></label><span class="qd" id="bjchips"><button data-b="5" type="button">$5</button><button data-b="10" type="button">$10</button><button data-b="25" type="button">$25</button><button data-b="50" type="button">$50</button><button data-b="all" type="button">All-in</button></span></div>
+<div id="bjins" class="bjins" hidden><p class="note">Dealer shows an Ace — take insurance? Half your bet ($<span id="bjinsamt">0</span>), pays 2:1 if the dealer has blackjack.</p><div class="bjctl"><button id="bjinsyes" class="go" type="button">Take insurance</button><button id="bjinsno" class="ghost sm" type="button">No insurance</button></div></div>
+<div class="bjarea">
+<div class="bjhand"><h3>Dealer <span id="bjdtotal"></span></h3><div id="bjdealer" class="bjcards"></div></div>
+<div class="bjhand"><h3>You <span id="bjptotal"></span></h3><div id="bjplayer" class="bjcards"></div></div>
+</div>
+<p id="bjmsg" class="note" aria-live="polite"></p>
+<div class="bjctl">
+<button id="bjdeal" class="go" type="button">Deal</button>
+<button id="bjhit" class="ghost sm" type="button" disabled>Hit</button>
+<button id="bjstand" class="ghost sm" type="button" disabled>Stand</button>
+<button id="bjdouble" class="ghost sm" type="button" disabled>Double down</button>
+<button id="bjsurrender" class="ghost sm" type="button" disabled>Surrender</button>
+<button id="bjrebet" class="ghost sm" type="button" disabled>Rebet</button>
+</div>
+<p id="bjshoe" class="note" aria-live="polite"></p>
+<div id="bjstats" class="bjstats note" aria-live="polite"></div>
+<div class="bjhist"><h3>Last hands</h3><ul id="bjhist"></ul><button id="bjhistclear" class="ghost sm" type="button">Clear history</button></div>
+<div class="bjctl bjfoot"><button id="bjreset" class="ghost sm" type="button">Reset stats</button><button id="bjresetp" class="ghost sm" type="button">Reset practice chips</button></div>
+</div>
+<div id="cas-slots" class="caspane" hidden>
+<p class="note" id="slotspay"></p>
+<div class="slotreels"><span id="slotreel0" class="slotreel">👗</span><span id="slotreel1" class="slotreel">👠</span><span id="slotreel2" class="slotreel">💄</span></div>
+<div class="bjbet"><label>Bet $<input id="slotsbet" type="number" min="1" step="1" inputmode="numeric" value="10" aria-label="Slots bet amount"></label><span class="qd" id="slotschips"><button data-b="5" type="button">$5</button><button data-b="10" type="button">$10</button><button data-b="25" type="button">$25</button><button data-b="50" type="button">$50</button><button data-b="all" type="button">All-in</button></span></div>
+<p id="slotsmsg" class="note" aria-live="polite"></p>
+<div class="bjctl"><button id="slotsspin" class="go" type="button">Spin</button><button id="slotsrebet" class="ghost sm" type="button">Rebet</button></div>
+</div>
+<div id="cas-coin" class="caspane" hidden>
+<p class="note">Call it — heads or tails pays 2× (bet back + the same again).</p>
+<p class="note" id="coinpay"></p>
+<div class="coinrow"><span id="coinface" class="coinface" aria-live="polite">🪙</span></div>
+<div class="bjctl" id="coinchoice"><button data-c="heads" class="ghost sm on" type="button">Heads</button><button data-c="tails" class="ghost sm" type="button">Tails</button></div>
+<div class="bjbet"><label>Bet $<input id="coinbet" type="number" min="1" step="1" inputmode="numeric" value="10" aria-label="Coin flip bet amount"></label><span class="qd" id="coinchips"><button data-b="5" type="button">$5</button><button data-b="10" type="button">$10</button><button data-b="25" type="button">$25</button><button data-b="50" type="button">$50</button><button data-b="all" type="button">All-in</button></span></div>
+<p id="coinmsg" class="note" aria-live="polite"></p>
+<div class="bjctl"><button id="coinflip" class="go" type="button">Flip</button><button id="coinrebet" class="ghost sm" type="button">Rebet</button></div>
+</div>
+<div id="cas-dice" class="caspane" hidden>
+<p class="note">Roll two dice. Over 7 or Under 7 pays 2:1 — a roll of exactly 7 loses. Lucky 7 pays 5×.</p>
+<p class="note" id="dicepay"></p>
+<div class="dicerow"><span id="dice1" class="die">⚀</span><span id="dice2" class="die">⚀</span><span id="dicetotal" class="note"></span></div>
+<div class="bjctl" id="dicechoice"><button data-c="over" class="ghost sm on" type="button">Over 7</button><button data-c="under" class="ghost sm" type="button">Under 7</button><button data-c="seven" class="ghost sm" type="button">Lucky 7</button></div>
+<div class="bjbet"><label>Bet $<input id="dicebet" type="number" min="1" step="1" inputmode="numeric" value="10" aria-label="Dice bet amount"></label><span class="qd" id="dicechips"><button data-b="5" type="button">$5</button><button data-b="10" type="button">$10</button><button data-b="25" type="button">$25</button><button data-b="50" type="button">$50</button><button data-b="all" type="button">All-in</button></span></div>
+<p id="dicemsg" class="note" aria-live="polite"></p>
+<div class="bjctl"><button id="diceroll" class="go" type="button">Roll</button><button id="dicerebet" class="ghost sm" type="button">Rebet</button></div>
+</div>
+</div>
 </div>
 <div id="toast" aria-live="polite"></div>
 <script src="data.js" defer></script>

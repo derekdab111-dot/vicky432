@@ -27,6 +27,8 @@ function val(o){var v=String(o.value||""),m=/\$(\d[\d,]*)\s*[–-]\s*\$?(\d[\d,]
 O.forEach(function(o){o._v=val(o);o.covers=o.covers||[];o.songs=o.songs||[]});
 function money(n){return n.toLocaleString("en-US",{style:"currency",currency:"USD",minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})}
 function m2(n){return n.toLocaleString("en-US",{style:"currency",currency:"USD"})}
+/* V39: payout ratio label from the total returned — 2x back is "2:1", anything else is "N×". */
+function payRatio(ret,bet){var r=ret/bet;if(r===2)return "2:1";return (Math.round(r*100)/100)+"×"}
 function r2(n){return Math.round(n*100)/100}
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
 var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
@@ -201,12 +203,695 @@ function clearFilters(){st.q="";st.month="";st.f={};st.c=[];st.u=[];st.vibe="";$
 $("#clr").onclick=clearFilters;
 $("#all").onclick=function(){var s=shownFits();copy(s.map(fitText).join("\n\n"),"Copied "+s.length+" fits")};
 $("#favcp").onclick=function(){var s=O.filter(function(o){return FAV.indexOf(o.n)>-1}).sort(SORTS.num);if(!s.length)return toast("No favorites yet: tap ☆ on a fit");copy(s.map(fitText).join("\n\n"),"Copied "+s.length+" favorites")};
-$("#rand").onclick=function(){var s=shownFits();var r=$("#randrule").value;
- if(r==="notbought")s=s.filter(function(o){return !owned(o.n)});
- else if(r==="fav")s=s.filter(function(o){return FAV.indexOf(o.n)>-1});
- else if(r==="want")s=s.filter(function(o){return WANT.indexOf(o.n)>-1});
- if(!s.length)return toast("No fits match that rule");
- goTo(s[Math.floor(Math.random()*s.length)].n)};
+function randPool(){var s=shownFits();var r=$("#randrule").value;
+if(r==="notbought")s=s.filter(function(o){return !owned(o.n)});
+else if(r==="fav")s=s.filter(function(o){return FAV.indexOf(o.n)>-1});
+else if(r==="want")s=s.filter(function(o){return WANT.indexOf(o.n)>-1});
+return s}
+$("#rand").onclick=function(){var s=randPool();
+if(!s.length)return toast("No fits match that rule");
+goTo(s[Math.floor(Math.random()*s.length)].n)};
+/* V36: spin wheel roulette — a real spinning wheel that picks a fit.
+   The winner is picked FIRST (uniform from the rule pool), then the wheel
+   spins several full turns with an ease-out so the pointer stops exactly
+   on the winner's slice. The result is never faked after the animation. */
+var SPINS=store.get("vj_spins",[])||[];
+var wheel={slices:[],win:0,winIdx:0,spinning:false,rot:0,token:0};
+function animOn(){return store.get("vj_anim",true)&&!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)}
+function wheelSample(){
+ var pool=randPool();
+ if(!pool.length)return null;
+ var win=pool[Math.floor(Math.random()*pool.length)];
+ var others=pool.filter(function(o){return o.n!==win.n});
+ for(var i=others.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=others[i];others[i]=others[j];others[j]=t}
+ var arr=others.slice(0,11);
+ arr.splice(Math.floor(Math.random()*(arr.length+1)),0,win);
+ return {slices:arr,win:win,winIdx:arr.indexOf(win)}}
+function wheelSlicePath(i,n){
+ var cx=160,cy=160,r=158,step=360/n,rad=Math.PI/180;
+ var a0=i*step,a1=(i+1)*step;
+ var x0=cx+r*Math.sin(a0*rad),y0=cy-r*Math.cos(a0*rad);
+ var x1=cx+r*Math.sin(a1*rad),y1=cy-r*Math.cos(a1*rad);
+ if(n===1)return "M"+cx+","+cy+" m-"+r+",0 a"+r+","+r+" 0 1,0 "+(2*r)+",0 a"+r+","+r+" 0 1,0 -"+(2*r)+",0";
+ return "M"+cx+","+cy+" L"+x0.toFixed(2)+","+y0.toFixed(2)+" A"+r+","+r+" 0 0,1 "+x1.toFixed(2)+","+y1.toFixed(2)+" Z"}
+function wheelRender(sm){
+ var svg=$("#wheel");if(!svg)return;
+ var n=sm.slices.length,step=360/n,rad=Math.PI/180,h="";
+ for(var i=0;i<n;i++){
+  var m=i*step+step/2;
+  var x=160+102*Math.sin(m*rad),y=160-102*Math.cos(m*rad);
+  var rot=m;if(m>90&&m<270)rot=m+180;
+  h+='<path class="wslice'+(i%2?" ev":"")+'" d="'+wheelSlicePath(i,n)+'"/>'+
+     '<text class="wslab'+(i%2?" ev":"")+'" x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" transform="rotate('+rot.toFixed(1)+' '+x.toFixed(1)+' '+y.toFixed(1)+')">#'+sm.slices[i].n+'</text>'}
+ svg.innerHTML=h;
+ wheel.slices=sm.slices;wheel.win=sm.win.n;wheel.winIdx=sm.winIdx}
+function buildWheel(){
+ var sm=wheelSample();
+ var svg=$("#wheel"),msg=$("#wheelmsg"),b=$("#spinbtn");
+ if(!sm){
+  wheel.slices=[];wheel.win=0;wheel.winIdx=0;
+  if(svg){svg.innerHTML="";svg.style.display="none"}
+  if(msg)msg.textContent="No fits in this pool yet — try Any fit.";
+  if(b)b.disabled=true;
+  return}
+ if(svg)svg.style.display="";
+ if(msg)msg.textContent="";
+ if(b)b.disabled=false;
+ wheelRender(sm)}
+function renderWheelHist(){
+ var el=$("#wheelhist");if(!el)return;
+ if(!SPINS.length){el.innerHTML="";return}
+ el.innerHTML='<span class="note">Last spins:</span>'+SPINS.map(function(n){return '<button class="rchip" data-whist="'+n+'" type="button">#'+n+'</button>'}).join("")}
+function renderWheelResult(o){
+ var el=$("#wheelres");if(!el)return;
+ var t=owned(o.n);
+ el.innerHTML='<div class="wresph">'+phOrNone(o.imgs&&o.imgs[0],"")+'</div>'+
+ '<div class="wresin"><h3>Outfit '+o.n+'</h3><p>'+esc(o.top)+' · '+esc(o.bottoms)+'</p>'+
+ '<p class="note">est. value '+esc(o.value)+(o.vibe?' · '+esc(o.vibe):"")+'</p>'+
+ '<div class="btns"><button class="go sm" data-wview="'+o.n+'" type="button">View fit</button>'+
+ '<button class="ghost sm" data-wspin="1" type="button">🔄 Spin again</button>'+
+ '<button class="ghost sm" data-wworn="'+o.n+'" type="button">👗 Wore it</button>'+
+ '<button class="ghost sm" data-wbuy="'+o.n+'" type="button">'+(t?"Owned ✓":"Buy "+money(price(o)))+'</button></div></div>';
+ el.hidden=false}
+function finishSpin(){
+ wheel.spinning=false;
+ var b=$("#spinbtn");if(b){b.disabled=false;b.textContent="SPIN"}
+ var ov=$("#wheelov");if(ov&&ov.hidden)return;
+ var o=BY[wheel.win];if(!o)return;
+ SPINS=[o.n].concat(SPINS.filter(function(n){return n!==o.n})).slice(0,8);
+ store.set("vj_spins",SPINS);renderWheelHist();
+ renderWheelResult(o);
+ if(animOn()){var r=$("#wheel").getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2)}
+ toast("The wheel says: Outfit "+o.n)}
+function spinWheel(){
+ if(wheel.spinning)return;
+ var sm=wheelSample();
+ if(!sm){buildWheel();return}
+ wheelRender(sm);
+ var res=$("#wheelres");if(res)res.hidden=true;
+ var n=sm.slices.length,step=360/n;
+ var center=sm.winIdx*step+step/2;
+ var jit=Math.random()*16-8;
+ var fin=((( -center+jit)%360)+360)%360;
+ var cur=(((wheel.rot%360)+360)%360);
+ var delta=1800+(((fin-cur)%360)+360)%360;
+ wheel.rot+=delta;
+ wheel.spinning=true;
+ var b=$("#spinbtn");if(b){b.disabled=true;b.textContent="Spinning…"}
+ var svg=$("#wheel");
+ if(!animOn()){
+  svg.style.transition="none";
+  svg.style.transform="rotate("+wheel.rot+"deg)";
+  finishSpin();return}
+ svg.style.transition="";
+ svg.style.transform="rotate("+wheel.rot+"deg)";
+ var token=++wheel.token,done=false;
+ function fin2(){if(done||token!==wheel.token)return;done=true;finishSpin()}
+ svg.addEventListener("transitionend",fin2,{once:true});
+ setTimeout(fin2,4600)}
+function openWheel(){
+ var ov=$("#wheelov");if(!ov)return;
+ ov.hidden=false;
+ var wr=$("#wheelrule"),rr=$("#randrule");
+ if(wr&&rr)wr.value=rr.value;
+ buildWheel();renderWheelHist()}
+function closeWheel(){var ov=$("#wheelov");if(ov)ov.hidden=true}
+$("#spin").onclick=openWheel;
+$("#spinbtn").onclick=spinWheel;
+$("#wheelrule").onchange=function(){
+ var rr=$("#randrule");if(rr)rr.value=this.value;
+ if(!wheel.spinning)buildWheel()};
+$("#randrule").addEventListener("change",function(){
+ var wr=$("#wheelrule");if(wr)wr.value=this.value;
+ if(!$("#wheelov").hidden&&!wheel.spinning)buildWheel()});
+$("#wheelov").addEventListener("click",function(e){
+ if(e.target===this||e.target.matches(".x")){closeWheel();return}
+ var v=e.target.closest("[data-wview]");
+ if(v){var n=+v.dataset.wview;closeWheel();goTo(n);return}
+ var sp=e.target.closest("[data-wspin]");
+ if(sp){spinWheel();return}
+ var wo=e.target.closest("[data-wworn]");
+ if(wo){var o=BY[+wo.dataset.wworn];if(o){wornFit(o);renderWheelResult(o)}return}
+ var bu=e.target.closest("[data-wbuy]");
+ if(bu){var o2=BY[+bu.dataset.wbuy];if(o2){buyFit(o2);renderWheelResult(o2)}return}
+ var hi=e.target.closest("[data-whist]");
+ if(hi){var n2=+hi.dataset.whist;closeWheel();goTo(n2)}});
+
+/* V37: toolbar dropdown menu + blackjack.
+   The screenshot showed three rows of action buttons crowding the Outfits
+   tab, so the buttons moved into one menu opened by ☰ Menu. The buttons
+   themselves are unchanged — same ids, same handlers, just nested under
+   #menu. Only the Menu button stays in the toolbar. */
+var MENU={open:false};
+function menuFocusables(){return $$("#menu button, #menu select, #menu label[tabindex]")}
+function menuNavItems(){return $$("#menu button, #menu label[tabindex]")}
+function openMenu(){
+ var m=$("#menu"),b=$("#menubtn");if(!m||!b)return;
+ m.hidden=false;MENU.open=true;b.setAttribute("aria-expanded","true");
+ var f=menuFocusables();if(f.length)f[0].focus()}
+function closeMenu(focusBtn){
+ var m=$("#menu"),b=$("#menubtn");if(!m||!b)return;
+ if(m.hidden)return;
+ m.hidden=true;MENU.open=false;b.setAttribute("aria-expanded","false");
+ if(focusBtn)b.focus()}
+$("#menubtn").addEventListener("click",function(e){e.stopPropagation();if(MENU.open)closeMenu(false);else openMenu()});
+document.addEventListener("click",function(e){
+ if(!MENU.open)return;
+ if(e.target.closest&&e.target.closest(".menuwrap"))return;
+ closeMenu(false)});
+$("#menu").addEventListener("click",function(e){
+ /* the item's own handler runs first (target phase); then the menu closes.
+    The rule select stays open so you can pick a rule and then Random fit. */
+ if(e.target.closest("select"))return;
+ if(e.target.closest("button")||e.target.closest("label"))closeMenu(false)});
+$("#menu").addEventListener("keydown",function(e){
+ if(e.key==="Escape"){e.preventDefault();closeMenu(true);return}
+ if(e.target.tagName==="SELECT")return;
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+  e.preventDefault();
+  var items=menuNavItems(),i=items.indexOf(document.activeElement);
+  var n=e.key==="ArrowDown"?(i+1)%items.length:(i-1+items.length)%items.length;
+  items[n].focus();return}
+ if((e.key==="Enter"||e.key===" ")&&e.target.tagName==="LABEL"){
+  e.preventDefault();var inp=e.target.querySelector("input");if(inp)inp.click()}});
+
+/* V37: blackjack. Overlay like the wheel (#bjov). Bets come from the Bank
+   ledger; with an empty Bank you play Practice with 100 fun chips (stored in
+   vj_bj_chips, never touching the Bank). Stats live in vj_bj_stats and the
+   current hand in vj_bj_game, so closing and reopening keeps the hand. The
+   pure card logic is on window.BJ so the tests can exercise it directly. */
+var BJ={
+ suits:["♠","♥","♦","♣"],
+ ranks:["A","2","3","4","5","6","7","8","9","10","J","Q","K"],
+ buildDeck:function(){
+  var d=[],i,j;
+  for(i=0;i<BJ.ranks.length;i++)for(j=0;j<BJ.suits.length;j++)d.push({r:BJ.ranks[i],s:BJ.suits[j]});
+  return d},
+ shuffle:function(d){
+  var i,j,t;
+  for(i=d.length-1;i>0;i--){j=Math.floor(Math.random()*(i+1));t=d[i];d[i]=d[j];d[j]=t}
+  return d},
+ cardVal:function(c){if(c.r==="A")return 11;if(c.r==="K"||c.r==="Q"||c.r==="J")return 10;return +c.r},
+ handValue:function(h){
+  var v=0,a=0,i;
+  for(i=0;i<h.length;i++){v+=BJ.cardVal(h[i]);if(h[i].r==="A")a++}
+  while(v>21&&a>0){v-=10;a--}
+  return v},
+ isBlackjack:function(h){return h.length===2&&BJ.handValue(h)===21},
+ isBust:function(h){return BJ.handValue(h)>21},
+ dealerPlay:function(deck,h){
+  h=h.slice();
+  while(BJ.handValue(h)<17){var c=deck.shift();if(!c)break;h.push(c)}
+  return h},
+ outcome:function(ph,dh){
+  if(BJ.isBust(ph))return "lose";
+  var pb=BJ.isBlackjack(ph),db=BJ.isBlackjack(dh);
+  if(pb&&db)return "push";
+  if(pb)return "blackjack";
+  if(db)return "lose";
+  if(BJ.isBust(dh))return "win";
+  var p=BJ.handValue(ph),d=BJ.handValue(dh);
+  if(p>d)return "win";if(p<d)return "lose";return "push"},
+ payout:function(bet,result){
+  /* amount returned to the player, stake included */
+  if(result==="blackjack")return r2(bet*2.5);
+  if(result==="win")return bet*2;
+  if(result==="push")return bet;
+  return 0},
+ cardText:function(c){return c.r+c.s},
+ setDeck:function(cards){bjTestDeck=true;BJG.deck=cards.slice();bjSave()},
+ state:function(){return BJG},
+ reset:function(){BJG=bjDefaultState();bjTestDeck=false;bjSave();bjRender()}
+};
+window.BJ=BJ;
+var bjTestDeck=false;
+var BJG=null;
+function bjDefaultState(){return {mode:bal()>0?"bank":"practice",bet:10,player:[],dealer:[],phase:"betting",doubled:false,result:null,deck:[],insurance:0}}
+function bjLoad(){var s=store.get("vj_bj_game",null);if(s&&s.player&&s.dealer&&s.deck&&s.mode){BJG=s}else BJG=bjDefaultState();if(typeof BJG.insurance!=="number")BJG.insurance=0;if(typeof BJG.doubled!=="boolean")BJG.doubled=false}
+function bjSave(){store.set("vj_bj_game",BJG)}
+function bjStats(){var d={played:0,won:0,lost:0,pushed:0,blackjacks:0,biggestWin:0,streak:0};var s=store.get("vj_bj_stats",{});for(var k in d)if(typeof s[k]!=="number")s[k]=d[k];return s}
+function bjSaveStats(s){store.set("vj_bj_stats",s)}
+function bjChips(){return casinoChips()}
+function bjBalance(){return BJG.mode==="bank"?bal():bjChips()}
+function bjBankTx(type,amt,note){BK.tx.push({id:Date.now()+Math.random(),date:today(),type:type,amt:r2(amt),cat:"Blackjack",note:note});saveBK()}
+function bjDraw(){
+ if(!BJG.deck.length)BJG.deck=BJ.shuffle(BJ.buildDeck());
+ return BJG.deck.shift()}
+function bjFreshDeckIfNeeded(){if(!bjTestDeck&&BJG.deck.length<15)BJG.deck=BJ.shuffle(BJ.buildDeck())}
+function bjMsg(m){var el=$("#bjmsg");if(el)el.textContent=m}
+function bjCardHTML(c,faceDown){
+ if(faceDown)return '<span class="bjcard back" data-hole="1" aria-label="Face-down card">🂠</span>';
+ var red=c.s==="♥"||c.s==="♦";
+ return '<span class="bjcard'+(red?" red":"")+(animOn()?" deal":"")+'">'+esc(BJ.cardText(c))+'</span>'}
+function bjRender(){
+ var d=$("#bjdealer"),p=$("#bjplayer");
+ var hiding=(BJG.phase==="playing"||BJG.phase==="insurance");
+ if(d)d.innerHTML=BJG.dealer.map(function(c,i){return bjCardHTML(c,hiding&&i===1)}).join("");
+ if(p)p.innerHTML=BJG.player.map(function(c){return bjCardHTML(c,false)}).join("");
+ var dt=$("#bjdtotal"),pt=$("#bjptotal");
+ if(dt)dt.textContent=BJG.dealer.length?(hiding?"shows "+BJ.cardVal(BJG.dealer[0]):BJ.handValue(BJG.dealer)):"";
+ if(pt)pt.textContent=BJG.player.length?BJ.handValue(BJG.player):"";
+ renderCasinoBalances();
+ var avail=bjBalance();
+ var playing=BJG.phase==="playing",insuring=BJG.phase==="insurance",busy=playing||insuring;
+ var deal=$("#bjdeal"),hit=$("#bjhit"),stand=$("#bjstand"),dbl=$("#bjdouble"),sur=$("#bjsurrender"),reb=$("#bjrebet");
+ if(deal)deal.disabled=busy||avail<1;
+ if(hit)hit.disabled=!playing;
+ if(stand)stand.disabled=!playing;
+ if(dbl)dbl.disabled=!(playing&&BJG.player.length===2&&BJG.bet<=avail);
+ if(sur)sur.disabled=!(playing&&BJG.player.length===2&&!BJG.doubled&&!BJ.isBlackjack(BJG.player));
+ if(reb)reb.disabled=busy||avail<1;
+ /* V38 bug fix: the bet quick-chips used to stay live mid-hand and rewrite
+    the bet input under a hand already in progress. */
+ $$("#bjchips button").forEach(function(b){b.disabled=busy});
+ var ins=$("#bjins");
+ if(ins){ins.hidden=!insuring;
+  if(insuring){var ib=Math.floor(BJG.bet/2);var amt=$("#bjinsamt");if(amt)amt.textContent=ib;var iy=$("#bjinsyes");if(iy)iy.disabled=ib<1}}
+ var sh=$("#bjshoe");
+ if(sh)sh.textContent="Cards left in shoe: "+BJG.deck.length;
+ var hh=$("#bjhist");
+ if(hh){var hist=bjHistory();
+  hh.innerHTML=hist.length?hist.map(function(h){var lbl={blackjack:"Blackjack",win:"Win",lose:"Loss",push:"Push",surrender:"Surrender"}[h.result]||h.result;
+   return "<li><span>Bet "+m2(h.bet)+" · "+lbl+"</span><span>"+(h.net>=0?"+":"−")+m2(Math.abs(h.net))+"</span></li>"}).join(""):'<li class="none">No hands yet.</li>'}
+ $$("#bjmodeseg button").forEach(function(b){b.classList.toggle("on",b.dataset.m===BJG.mode)});
+ var s=bjStats(),el=$("#bjstats");
+ if(el)el.innerHTML="Hands: "+s.played+" · Won: "+s.won+" · Lost: "+s.lost+" · Pushed: "+s.pushed+" · Blackjacks: "+s.blackjacks+" · Biggest win: "+m2(s.biggestWin)+" · Streak: "+s.streak+" win"+(s.streak===1?"":"s");
+ var bi=$("#bjbet");if(bi)bi.max=Math.max(1,Math.floor(avail));
+ if(BJG.phase==="betting"){
+  if(avail<1)bjMsg(BJG.mode==="bank"?"Your Bank is empty — deposit in the Bank tab, or switch to Practice mode.":"You're out of practice chips — hit Reset practice chips for 100 more.");
+  else if(!BJG.result)bjMsg("Place your bet and hit Deal.")}}
+function bjDeal(){
+ if(BJG.phase==="playing")return;
+ var bet=Math.floor(+($("#bjbet").value)||0);
+ var avail=bjBalance();
+ if(!(bet>=1)){toast("Minimum bet is $1");return}
+ if(bet>avail){toast("That bet is more than your "+(BJG.mode==="bank"?"Bank balance ("+m2(avail)+")":"practice chips ("+avail+")"));return}
+ bjFreshDeckIfNeeded();
+ BJG.bet=bet;BJG.doubled=false;BJG.result=null;BJG.insurance=0;
+ store.set("vj_bj_lastbet",bet);
+ BJG.player=[bjDraw()];
+ BJG.dealer=[bjDraw()];
+ BJG.player.push(bjDraw());
+ BJG.dealer.push(bjDraw());
+ BJG.phase="playing";
+ if(BJG.mode==="bank")bjBankTx("wd",bet,"Blackjack bet");
+ else casinoSetChips(casinoChips()-bet);
+ bjSave();
+ /* V38: dealer peek + insurance. An Ace up-card means insurance first — the
+    hand only ends on a dealer blackjack after the insurance call, so the
+    player never gets to Hit/Stand on a dead hand. */
+ if(BJG.dealer[0].r==="A"){BJG.phase="insurance";bjSave();bjRender();bjMsg("Dealer shows an Ace — take insurance, or play on?");return}
+ if(BJ.isBlackjack(BJG.player)||BJ.isBlackjack(BJG.dealer)){bjResolve();return}
+ bjRender();
+ bjMsg("Dealer shows "+BJ.cardText(BJG.dealer[0])+" ("+BJ.cardVal(BJG.dealer[0])+"), you have "+BJ.handValue(BJG.player)+" — Hit or Stand?")}
+function bjHit(){
+ if(BJG.phase!=="playing")return;
+ BJG.player.push(bjDraw());
+ if(BJ.isBust(BJG.player)){bjResolve();return}
+ if(BJ.handValue(BJG.player)===21){BJG.dealer=BJ.dealerPlay(BJG.deck,BJG.dealer);bjResolve();return}
+ bjSave();bjRender();
+ bjMsg("You have "+BJ.handValue(BJG.player)+" — Hit or Stand?")}
+function bjStand(){
+ if(BJG.phase!=="playing")return;
+ BJG.dealer=BJ.dealerPlay(BJG.deck,BJG.dealer);
+ bjResolve()}
+function bjDouble(){
+ if(BJG.phase!=="playing"||BJG.player.length!==2)return;
+ var avail=bjBalance();
+ if(BJG.bet>avail){toast("Not enough left to double down");return}
+ if(BJG.mode==="bank")bjBankTx("wd",BJG.bet,"Blackjack bet (double down)");
+ else casinoSetChips(casinoChips()-BJG.bet);
+ BJG.bet*=2;BJG.doubled=true;
+ BJG.player.push(bjDraw());
+ if(BJ.isBust(BJG.player)){bjResolve();return}
+ BJG.dealer=BJ.dealerPlay(BJG.deck,BJG.dealer);
+ bjResolve()}
+function bjResolve(){
+ var res=BJ.outcome(BJG.player,BJG.dealer);
+ var ret=BJ.payout(BJG.bet,res);
+ /* V38: insurance pays 2:1 (stake back + twice the side bet) when the dealer
+    has blackjack, whatever the main hand does. */
+ var insRet=0;
+ if((BJG.insurance||0)>0&&BJ.isBlackjack(BJG.dealer))insRet=BJG.insurance*3;
+ var totalRet=ret+insRet;
+ var staked=BJG.bet+(BJG.insurance||0);
+ BJG.result=res;BJG.phase="done";
+ if(ret>0){
+  if(BJG.mode==="bank")bjBankTx("dep",ret,res==="push"?"Blackjack push — bet returned":(res==="blackjack"?"Blackjack win (blackjack!)":"Blackjack win"));
+  else casinoSetChips(casinoChips()+ret)}
+ if(insRet>0){
+  if(BJG.mode==="bank")bjBankTx("dep",insRet,"Blackjack insurance win");
+  else casinoSetChips(casinoChips()+insRet)}
+ var st=bjStats();st.played++;
+ var net=r2(totalRet-staked);
+ if(BJ.isBlackjack(BJG.player))st.blackjacks++;
+ if(res==="blackjack"){st.won++;st.streak++;st.biggestWin=Math.max(st.biggestWin,net)}
+ else if(res==="win"){st.won++;st.streak++;st.biggestWin=Math.max(st.biggestWin,net)}
+ else if(res==="push"){st.pushed++}
+ else{st.lost++;st.streak=0}
+ bjSaveStats(st);
+ bjPushHistory({bet:BJG.bet,result:res,net:net});
+ bjSave();
+ bjRender();
+ var msg,insNote="";
+ if(insRet>0)insNote=" Insurance pays "+m2(insRet)+" back on your "+m2(BJG.insurance)+" side bet (2:1).";
+ if(res==="blackjack")msg="🃏 Blackjack! "+m2(ret)+" back on your "+m2(BJG.bet)+" bet ("+payRatio(ret,BJG.bet)+")!";
+ else if(res==="win")msg=(BJ.isBust(BJG.dealer)?"Dealer busts — "+m2(ret)+" back on your "+m2(BJG.bet)+" bet ("+payRatio(ret,BJG.bet)+")!":"You win — "+m2(ret)+" back on your "+m2(BJG.bet)+" bet ("+payRatio(ret,BJG.bet)+")!");
+ else if(res==="push")msg="Push — bet returned.";
+ else if(BJ.isBust(BJG.player))msg="Bust — you lose "+m2(BJG.bet)+".";
+ else if(BJ.isBlackjack(BJG.dealer))msg="Dealer has blackjack — you lose "+m2(BJG.bet)+".";
+ else msg="Dealer wins — you lose "+m2(BJG.bet)+".";
+ bjMsg(msg+insNote+" Dealer had "+BJ.handValue(BJG.dealer)+", you had "+BJ.handValue(BJG.player)+".");
+ if((res==="blackjack"||res==="win")&&animOn()){
+  var r=$("#bjdeal").getBoundingClientRect();
+  confetti(r.left+r.width/2,r.top+r.height/2)}
+ renderBank()}
+/* V38: the blackjack overlay is now the casino hub — same #bjov element,
+   same ids inside the blackjack tab, so the old tests and saves keep working. */
+function openCasino(tabName){
+ var ov=$("#bjov");if(!ov)return;
+ ov.hidden=false;
+ bjLoad();
+ casinoTab(tabName||casinoTabName||"bj");
+ applyLastBets()}
+function closeCasino(){var ov=$("#bjov");if(ov)ov.hidden=true}
+function openBJ(){openCasino("bj")}
+function closeBJ(){closeCasino()}
+$("#bjmodeseg").addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ if(casinoBusy()){toast((BJG.phase==="playing"||BJG.phase==="insurance")?"Finish this hand before switching modes":"Finish the current game before switching modes");return}
+ BJG.mode=b.dataset.m;bjSave();bjRender();casinoTab(casinoTabName)});
+$("#bjchips").addEventListener("click",function(e){
+ var b=e.target.closest("button");if(!b)return;
+ var avail=bjBalance(),bi=$("#bjbet");
+ if(!bi)return;
+ if(avail<1){bi.value="";return}
+ var v=b.dataset.b==="all"?Math.floor(avail):+b.dataset.b;
+ bi.value=Math.max(1,Math.min(v,Math.floor(avail)))});
+$("#bjreset").addEventListener("click",function(){
+ if(confirm("Reset your blackjack stats?")){bjSaveStats({played:0,won:0,lost:0,pushed:0,blackjacks:0,biggestWin:0,streak:0});bjRender();toast("Blackjack stats reset")}});
+$("#bjresetp").addEventListener("click",function(){casinoSetChips(100);bjRender();renderCasinoBalances();toast("Practice chips reset to 100")});
+function bjAfterInsurance(){
+ if(BJ.isBlackjack(BJG.player)||BJ.isBlackjack(BJG.dealer)){bjResolve();return}
+ BJG.phase="playing";bjSave();bjRender();
+ bjMsg("Dealer shows "+BJ.cardText(BJG.dealer[0])+" ("+BJ.cardVal(BJG.dealer[0])+"), you have "+BJ.handValue(BJG.player)+" — Hit or Stand?")}
+function bjInsYes(){
+ if(BJG.phase!=="insurance")return;
+ var ib=Math.floor(BJG.bet/2);
+ if(ib<1){toast("Insurance needs a bet of at least $2");return}
+ if(ib>bjBalance()){toast("Not enough left for insurance");return}
+ if(BJG.mode==="bank")bjBankTx("wd",ib,"Blackjack insurance bet");
+ else casinoSetChips(casinoChips()-ib);
+ BJG.insurance=ib;bjSave();
+ bjAfterInsurance()}
+function bjInsNo(){
+ if(BJG.phase!=="insurance")return;
+ BJG.insurance=0;bjSave();
+ bjAfterInsurance()}
+function bjSurrender(){
+ if(BJG.phase!=="playing"||BJG.player.length!==2||BJG.doubled||BJ.isBlackjack(BJG.player))return;
+ var back=r2(BJG.bet/2);
+ var staked=BJG.bet+(BJG.insurance||0);
+ BJG.result="surrender";BJG.phase="done";
+ if(BJG.mode==="bank")bjBankTx("dep",back,"Blackjack surrender — half bet returned");
+ else casinoSetChips(casinoChips()+back);
+ var st=bjStats();st.played++;st.lost++;st.streak=0;bjSaveStats(st);
+ bjPushHistory({bet:BJG.bet,result:"surrender",net:r2(back-staked)});
+ bjSave();bjRender();
+ bjMsg("You surrender — "+m2(back)+" of your "+m2(BJG.bet)+" bet comes back.");
+ renderBank()}
+function bjRebet(){
+ if(BJG.phase==="playing"||BJG.phase==="insurance")return;
+ var last=store.get("vj_bj_lastbet",0);
+ if(last>=1){
+  if(last>bjBalance()){toast("Not enough to repeat your last bet ("+m2(last)+")");return}
+  var bi=$("#bjbet");if(bi)bi.value=last}
+ bjDeal()}
+function bjHistory(){var h=store.get("vj_bj_history",[]);return Array.isArray(h)?h:[]}
+function bjPushHistory(en){
+ var h=bjHistory();h.unshift(en);h=h.slice(0,10);store.set("vj_bj_history",h)}
+$("#bjdeal").onclick=bjDeal;
+$("#bjhit").onclick=bjHit;
+$("#bjstand").onclick=bjStand;
+$("#bjdouble").onclick=bjDouble;
+$("#bjsurrender").onclick=bjSurrender;
+$("#bjrebet").onclick=bjRebet;
+$("#bjinsyes").onclick=bjInsYes;
+$("#bjinsno").onclick=bjInsNo;
+$("#bjhistclear").onclick=function(){store.set("vj_bj_history",[]);bjRender();toast("Hand history cleared")};
+$("#bjopen").onclick=openBJ;
+$("#bjov").addEventListener("click",function(e){if(e.target===this||e.target.matches(".x"))closeBJ()});
+bjLoad();
+
+/* V38: casino hub — Blackjack moved into a tabbed hub with Slots, Coin Flip
+   and Dice, all sharing one practice-chip balance (vj_casino_chips) and one
+   Bank/Practice mode (BJG.mode). V37's vj_bj_chips migrates once into the
+   shared pot. Pure game logic lives on window.SLOTS / window.COIN /
+   window.DICE / window.DAILY so the tests can exercise it directly, like
+   window.BJ. */
+function casinoChips(){return store.get("vj_casino_chips",100)}
+function casinoSetChips(n){store.set("vj_casino_chips",Math.max(0,Math.floor(n)))}
+function migrateCasinoChips(){
+ if(store.get("vj_casino_migrated",false))return;
+ var old=0,cur=100;
+ try{var raw=localStorage.getItem("vj_bj_chips");if(raw!==null)old=Math.max(0,Math.floor(+JSON.parse(raw)||0))}catch(e){}
+ try{var raw2=localStorage.getItem("vj_casino_chips");if(raw2!==null)cur=Math.max(0,Math.floor(+JSON.parse(raw2)||0))}catch(e){}
+ store.set("vj_casino_chips",cur+old);
+ store.set("vj_casino_migrated",true);
+ try{localStorage.removeItem("vj_bj_chips")}catch(e){}}
+migrateCasinoChips();
+function casinoMode(){return BJG?BJG.mode:(bal()>0?"bank":"practice")}
+function casinoBalance(){return casinoMode()==="bank"?bal():casinoChips()}
+function casinoCharge(bet,note){if(casinoMode()==="bank")bjBankTx("wd",bet,note);else casinoSetChips(casinoChips()-bet)}
+function casinoPay(amt,note){if(!(amt>0))return;if(casinoMode()==="bank")bjBankTx("dep",amt,note);else casinoSetChips(casinoChips()+amt)}
+function casinoValidateBet(inputEl){
+ var bet=Math.floor(+(inputEl.value)||0),avail=casinoBalance();
+ if(!(bet>=1)){toast("Minimum bet is $1");return 0}
+ if(bet>avail){toast("That bet is more than your "+(casinoMode()==="bank"?"Bank balance ("+m2(avail)+")":"practice chips ("+avail+")"));return 0}
+ return bet}
+function renderCasinoBalances(){
+ var el=$("#bjbal");
+ if(el)el.textContent="Bank balance: "+m2(bal())+" · Practice chips: "+casinoChips()+(casinoMode()==="practice"?" (playing Practice)":"")}
+var slotsBusy=false,coinBusy=false,diceBusy=false;
+function casinoBusy(){return (BJG&&(BJG.phase==="playing"||BJG.phase==="insurance"))||slotsBusy||coinBusy||diceBusy}
+var casinoTabName="bj";
+function casinoTab(name){
+ casinoTabName=name;
+ $$("#casinotabs button").forEach(function(b){b.classList.toggle("on",b.dataset.cas===name)});
+ ["bj","slots","coin","dice"].forEach(function(k){var p=$("#cas-"+k);if(p)p.hidden=k!==name});
+ if(name==="bj")bjRender();
+ else if(name==="slots")slotsRender();
+ else if(name==="coin")coinRender();
+ else diceRender();
+ renderCasinoBalances();renderPayoutLegends()}
+/* V39: payout legend, rendered from the same payout tables the games use,
+   so the legend can never drift from the real payouts. */
+function renderPayoutLegends(){
+ var el;
+ el=$("#bjpay");if(el)el.textContent="Win pays "+payRatio(BJ.payout(1,"win"),1)+" · Blackjack pays "+payRatio(BJ.payout(1,"blackjack"),1)+" · Push returns your bet · Insurance pays 2:1";
+ el=$("#slotspay");if(el)el.textContent="Three of a kind: "+SLOTS.symbols.slice().sort(function(a,b){return SLOTS.mults[b]-SLOTS.mults[a]}).map(function(s){return s+" "+SLOTS.mults[s]+"×"}).join(" · ")+" · Two matching (first two reels) pays "+payRatio(SLOTS.payout(1,["👗","👗","💄"]),1);
+ el=$("#coinpay");if(el)el.textContent="Call it right — win pays "+payRatio(COIN.payout(1,true),1)+" (bet "+m2(5)+", get "+m2(COIN.payout(5,true))+" back)";
+ el=$("#dicepay");if(el)el.textContent="Over 7 / Under 7 pays "+payRatio(DICE.payout(1,"over",9),1)+" · Lucky 7 pays "+payRatio(DICE.payout(1,"seven",7),1)+" · A 7 loses on Over/Under"}
+$("#casinotabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)casinoTab(b.dataset.cas)});
+$("#casinoopen").onclick=function(){openCasino()};
+function applyLastBets(){
+ [["#bjbet","vj_bj_lastbet"],["#slotsbet","vj_slots_lastbet"],["#coinbet","vj_coin_lastbet"],["#dicebet","vj_dice_lastbet"]].forEach(function(pair){
+  var el=$(pair[0]);if(!el)return;
+  if(pair[0]==="#bjbet"&&(BJG.phase==="playing"||BJG.phase==="insurance"))return;
+  var last=store.get(pair[1],0);
+  if(last>=1)el.value=last})}
+function rebetOrDeal(inputSel,lastKey,act){
+ var last=store.get(lastKey,0);
+ if(last>=1){
+  if(last>casinoBalance()){toast("Not enough to repeat your last bet ("+m2(last)+")");return}
+  var el=$(inputSel);if(el)el.value=last}
+ act()}
+function slotsRebet(){if(slotsBusy)return;rebetOrDeal("#slotsbet","vj_slots_lastbet",slotsSpin)}
+function coinRebet(){if(coinBusy)return;rebetOrDeal("#coinbet","vj_coin_lastbet",coinFlip)}
+function diceRebet(){if(diceBusy)return;rebetOrDeal("#dicebet","vj_dice_lastbet",diceRoll)}
+function casinoRebet(){
+ if(casinoTabName==="slots")slotsRebet();
+ else if(casinoTabName==="coin")coinRebet();
+ else if(casinoTabName==="dice")diceRebet();
+ else bjRebet()}
+function wireChips(spanId,inputId){
+ var sp=$(spanId);if(!sp)return;
+ sp.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  var avail=casinoBalance(),bi=$(inputId);
+  if(!bi)return;
+  if(avail<1){bi.value="";return}
+  var v=b.dataset.b==="all"?Math.floor(avail):+b.dataset.b;
+  bi.value=Math.max(1,Math.min(v,Math.floor(avail)))})}
+wireChips("#slotschips","#slotsbet");
+wireChips("#coinchips","#coinbet");
+wireChips("#dicechips","#dicebet");
+window.CASINO={chips:casinoChips,setChips:casinoSetChips,migrate:migrateCasinoChips,mode:casinoMode,balance:casinoBalance,busy:casinoBusy,tab:function(){return casinoTabName}};
+
+/* ---- Slots: 3 reels, uniform random. payout() returns the total amount
+   handed back (stake included), like BJ.payout. ---- */
+var slotsNext=null,slotsToken=0;
+var SLOTS={
+ symbols:["👗","👠","💄","🍒","⭐","💎"],
+ mults:{"💎":50,"⭐":25,"👗":15,"👠":10,"💄":8,"🍒":5},
+ spin:function(){var r=[],i;for(i=0;i<3;i++)r.push(SLOTS.symbols[Math.floor(Math.random()*SLOTS.symbols.length)]);return r},
+ payout:function(bet,reels){
+  if(!reels||reels.length<3)return 0;
+  if(reels[0]===reels[1]&&reels[1]===reels[2])return bet*(SLOTS.mults[reels[0]]||0);
+  if(reels[0]===reels[1])return bet*2;
+  return 0},
+ setReels:function(r){slotsNext=r.slice()}
+};
+window.SLOTS=SLOTS;
+function slotsShow(reels){for(var i=0;i<3;i++){var el=$("#slotreel"+i);if(el)el.textContent=reels[i]}}
+function slotsRender(){
+ var sp=$("#slotsspin"),rb=$("#slotsrebet");
+ if(sp)sp.disabled=slotsBusy;
+ if(rb)rb.disabled=slotsBusy||casinoBalance()<1;
+ var bi=$("#slotsbet");if(bi)bi.max=Math.max(1,Math.floor(casinoBalance()))}
+function finishSlots(bet,reels){
+ var ret=SLOTS.payout(bet,reels);
+ if(ret>0)casinoPay(ret,"Slots win");
+ slotsBusy=false;
+ slotsShow(reels);
+ var msg;
+ if(reels[0]===reels[1]&&reels[1]===reels[2])msg="🎰 Three "+reels[0]+"! "+m2(ret)+" back on your "+m2(bet)+" bet ("+payRatio(ret,bet)+")!";
+ else if(reels[0]===reels[1])msg="Two "+reels[0]+" match — "+m2(ret)+" back on your "+m2(bet)+" bet ("+payRatio(ret,bet)+")!";
+ else msg="No match — you lose "+m2(bet)+".";
+ var m=$("#slotsmsg");if(m)m.textContent=msg;
+ if(ret>0&&animOn()){var r=$("#slotsspin").getBoundingClientRect();confetti(r.left+r.width/2,r.top+r.height/2)}
+ slotsRender();renderCasinoBalances();renderBank()}
+function slotsSpin(){
+ if(slotsBusy)return;
+ var bet=casinoValidateBet($("#slotsbet"));if(!bet)return;
+ var reels=slotsNext?slotsNext.slice():SLOTS.spin();slotsNext=null;
+ casinoCharge(bet,"Slots bet");
+ store.set("vj_slots_lastbet",bet);
+ slotsBusy=true;slotsRender();renderCasinoBalances();
+ if(!animOn()){finishSlots(bet,reels);return}
+ var token=++slotsToken;
+ for(var i=0;i<3;i++){
+  (function(i){
+   var iv=setInterval(function(){var el=$("#slotreel"+i);if(el)el.textContent=SLOTS.symbols[Math.floor(Math.random()*SLOTS.symbols.length)]},80);
+   setTimeout(function(){clearInterval(iv);var el=$("#slotreel"+i);if(el)el.textContent=reels[i];if(i===2&&token===slotsToken)finishSlots(bet,reels)},400*(i+1))})(i)}}
+$("#slotsspin").onclick=slotsSpin;
+$("#slotsrebet").onclick=slotsRebet;
+
+/* ---- Coin Flip: call it, win pays 2x (bet back + the same again). ---- */
+var coinNext=null,coinChoice="heads";
+var COIN={
+ flip:function(){return Math.random()<0.5?"heads":"tails"},
+ payout:function(bet,win){return win?bet*2:0},
+ setNext:function(r){coinNext=r}
+};
+window.COIN=COIN;
+function coinRender(){
+ var f=$("#coinflip"),rb=$("#coinrebet");
+ if(f)f.disabled=coinBusy;
+ if(rb)rb.disabled=coinBusy||casinoBalance()<1;
+ $$("#coinchoice button").forEach(function(b){b.classList.toggle("on",b.dataset.c===coinChoice)});
+ var bi=$("#coinbet");if(bi)bi.max=Math.max(1,Math.floor(casinoBalance()))}
+$("#coinchoice").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||coinBusy)return;coinChoice=b.dataset.c;coinRender()});
+function coinFlip(){
+ if(coinBusy)return;
+ var bet=casinoValidateBet($("#coinbet"));if(!bet)return;
+ var res=coinNext||COIN.flip();coinNext=null;
+ casinoCharge(bet,"Coin flip bet");
+ store.set("vj_coin_lastbet",bet);
+ coinBusy=true;coinRender();renderCasinoBalances();
+ var done=function(){
+  var win=res===coinChoice,ret=COIN.payout(bet,win);
+  if(ret>0)casinoPay(ret,"Coin flip win");
+  coinBusy=false;
+  var fc=$("#coinface");if(fc){fc.textContent=res==="heads"?"🪙 Heads":"🪙 Tails";fc.classList.remove("flipping")}
+  var m=$("#coinmsg");if(m)m.textContent=win?("🪙 "+(res==="heads"?"Heads":"Tails")+" — "+m2(ret)+" back on your "+m2(bet)+" bet (2:1)!"):("🪙 "+(res==="heads"?"Heads":"Tails")+" — you lose "+m2(bet)+".");
+  coinRender();renderCasinoBalances();renderBank()};
+ if(!animOn()){done();return}
+ var fc2=$("#coinface");if(fc2)fc2.classList.add("flipping");
+ setTimeout(done,650)}
+$("#coinflip").onclick=coinFlip;
+$("#coinrebet").onclick=coinRebet;
+
+/* ---- Dice: Over / Under 7 pays 1:1 (a 7 loses), Lucky 7 pays 4:1.
+   payout() returns the total amount handed back (stake included). ---- */
+var diceNext=null,diceChoice="over";
+var DICE={
+ faces:["⚀","⚁","⚂","⚃","⚄","⚅"],
+ roll:function(){return[Math.floor(Math.random()*6)+1,Math.floor(Math.random()*6)+1]},
+ payout:function(bet,choice,total){
+  if(choice==="seven")return total===7?bet*5:0;
+  if(choice==="over")return total>7?bet*2:0;
+  if(choice==="under")return total<7?bet*2:0;
+  return 0},
+ setNext:function(r){diceNext=r.slice()}
+};
+window.DICE=DICE;
+function diceRender(){
+ var f=$("#diceroll"),rb=$("#dicerebet");
+ if(f)f.disabled=diceBusy;
+ if(rb)rb.disabled=diceBusy||casinoBalance()<1;
+ $$("#dicechoice button").forEach(function(b){b.classList.toggle("on",b.dataset.c===diceChoice)});
+ var bi=$("#dicebet");if(bi)bi.max=Math.max(1,Math.floor(casinoBalance()))}
+function diceShow(d){
+ var a=$("#dice1"),b=$("#dice2"),t=$("#dicetotal");
+ if(a)a.textContent=DICE.faces[d[0]-1];
+ if(b)b.textContent=DICE.faces[d[1]-1];
+ if(t)t.textContent="Total "+(d[0]+d[1])}
+$("#dicechoice").addEventListener("click",function(e){var b=e.target.closest("button");if(!b||diceBusy)return;diceChoice=b.dataset.c;diceRender()});
+function diceRoll(){
+ if(diceBusy)return;
+ var bet=casinoValidateBet($("#dicebet"));if(!bet)return;
+ var d=diceNext?diceNext.slice():DICE.roll();diceNext=null;
+ var total=d[0]+d[1];
+ casinoCharge(bet,"Dice bet");
+ store.set("vj_dice_lastbet",bet);
+ diceBusy=true;diceRender();renderCasinoBalances();
+ var done=function(){
+  var ret=DICE.payout(bet,diceChoice,total);
+  if(ret>0)casinoPay(ret,"Dice win");
+  diceBusy=false;
+  diceShow(d);
+  var lbl=diceChoice==="over"?"Over 7":diceChoice==="under"?"Under 7":"Lucky 7";
+  var winPhrase=diceChoice==="seven"?lbl+"!":lbl+" wins!";
+  var m=$("#dicemsg");if(m)m.textContent=ret>0?("🎲 "+total+" — "+winPhrase+" "+m2(ret)+" back on your "+m2(bet)+" bet ("+payRatio(ret,bet)+")!"):("🎲 "+total+" — "+lbl+" loses. You lose "+m2(bet)+".");
+  diceRender();renderCasinoBalances();renderBank()};
+ if(!animOn()){done();return}
+ var iv=setInterval(function(){diceShow([1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)])},90);
+ setTimeout(function(){clearInterval(iv);done()},550)}
+$("#diceroll").onclick=diceRoll;
+$("#dicerebet").onclick=diceRebet;
+
+/* ---- Daily bonus (Bank tab): $10 on day 1, +$1 per consecutive day,
+   capped at $25. A missed day resets the streak to 1. Pure math on
+   window.DAILY takes an injected date so the tests can time-travel. ---- */
+var DAILY={
+ amountFor:function(streak){return Math.min(25,10+Math.max(0,streak-1))},
+ dayDiff:function(a,b){return Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000)},
+ next:function(stored,todayStr){
+  stored=stored||{lastClaim:"",streak:0};
+  if(stored.lastClaim===todayStr)return{canClaim:false,streak:stored.streak||0,amount:0};
+  var diff=stored.lastClaim?DAILY.dayDiff(stored.lastClaim,todayStr):null;
+  var streak=(diff===1)?(stored.streak||0)+1:1;
+  return{canClaim:true,streak:streak,amount:DAILY.amountFor(streak)}}
+};
+window.DAILY=DAILY;
+function dailyStored(){var d=store.get("vj_daily",{});return d&&typeof d==="object"?d:{}}
+function renderDaily(){
+ var btn=$("#dailybtn"),msg=$("#dailymsg");
+ if(!btn)return;
+ var n=DAILY.next(dailyStored(),today());
+ if(n.canClaim){btn.disabled=false;btn.textContent="🎁 Daily bonus (+$"+n.amount+")"}
+ else{btn.disabled=true;btn.textContent="🎁 Daily bonus"}
+ if(msg)msg.textContent=n.canClaim?(n.streak>1?("🔥 "+n.streak+"-day streak — claim $"+n.amount+" today!"):("Claim your $"+n.amount+" daily bonus!")):("Come back tomorrow — "+(dailyStored().streak||0)+"-day streak.")}
+function dailyClaim(){
+ var n=DAILY.next(dailyStored(),today());
+ if(!n.canClaim){toast("Already claimed today — come back tomorrow");return}
+ BK.tx.push({id:Date.now()+Math.random(),date:today(),type:"dep",amt:n.amount,cat:"Daily bonus",note:"Daily bonus — day "+n.streak+" streak"});
+ store.set("vj_daily",{lastClaim:today(),streak:n.streak});
+ saveBK();renderBank();
+ toast("Daily bonus: +"+m2(n.amount)+" (day "+n.streak+" streak!)")}
+$("#dailybtn").onclick=dailyClaim;
+
 /* V16 #1: Complete the look — filter the grid to fits that share this fit's
    vibe and up to two of its colors, so you can build an outfit around it. */
 function fitColors(o){return COLORS.filter(function(c){return hasColor(o,c)})}
@@ -389,6 +1074,19 @@ document.addEventListener("keydown",function(e){
  if(!$("#lb").hidden){if(e.key==="Escape"){slideStop();$("#lb").hidden=true}else if(e.key==="ArrowLeft")stepLB(-1);else if(e.key==="ArrowRight")stepLB(1);return}
  var tg=(e.target.tagName||"").toLowerCase();
  if(e.key==="Escape"&&!$("#shortcuts").hidden){toggleShortcuts(false);return}
+ if(e.key==="Escape"&&!$("#wheelov").hidden){closeWheel();return}
+ if(e.key==="Escape"&&!$("#bjov").hidden){closeBJ();return}
+ if(!$("#bjov").hidden){
+  /* V38: hub shortcuts — H/S/D in the blackjack tab, R rebet/deal on any
+     casino tab. Never fire while typing in a bet input or the search box. */
+  var hk=(e.key||"").toLowerCase();
+  if(tg!=="input"&&tg!=="textarea"&&tg!=="select"){
+   if(hk==="h"&&casinoTabName==="bj"){e.preventDefault();bjHit();return}
+   if(hk==="s"&&casinoTabName==="bj"){e.preventDefault();bjStand();return}
+   if(hk==="d"&&casinoTabName==="bj"){e.preventDefault();bjDouble();return}
+   if(hk==="r"){e.preventDefault();casinoRebet();return}}
+  return}
+ if(e.key==="Escape"&&MENU.open){closeMenu(true);return}
  if(e.key==="Escape"&&$("#q").value){$("#q").value="";st.q="";apply();return}
  if(e.key==="/"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){e.preventDefault();tab("o");$("#q").focus()}
  else if(e.key==="r"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){e.preventDefault();var b=$("#rand");if(b)b.click()}
@@ -528,6 +1226,7 @@ function addTx(type,amt,cat,note,date){
  BK.tx.push({id:Date.now()+Math.random(),date:date||today(),type:type,amt:amt,cat:cat,note:note||""});
  saveBK();renderBank();return true}
 function renderBank(){
+ renderDaily();
  var b=bal(),inn=0,out=0,expT=0,expN=0,expBy={};BK.tx.forEach(function(t){if(t.type==="dep")inn+=t.amt;else out+=t.amt;if(t.exp){expT+=t.amt;expN++;expBy[t.cat||"Other"]=(expBy[t.cat||"Other"]||0)+t.amt}});
  $("#bbal").textContent=m2(b);$("#bbal").style.color=b<0?"var(--bad)":"";
  $("#bsum").textContent=BK.tx.length?"In "+m2(r2(inn))+" · Out "+m2(r2(out))+(expT?" · Expenses "+m2(r2(expT)):"")+" · "+BK.tx.length+" transaction"+(BK.tx.length>1?"s":""):"No transactions yet. Add a deposit to get started.";
@@ -730,6 +1429,10 @@ $("#ootd").addEventListener("click",function(e){
    The log is a plain list of what changed in every version, newest first —
    it lives in the code so it ships with the site and never needs the internet. */
 var UPDATES=[
+{v:"V39",date:"Dec 8, 2026",items:["💰 Casino wins now show the total returned — a win says '$10.00 back on your $5.00 bet (2:1)' instead of just the profit, so the 2:1 payout is obvious. No payout amounts changed: a normal win still pays 2:1, blackjack 2.5×, three diamonds 50×, Lucky 7 5×.","📋 Payout legend in the Casino hub — every game tab lists its payouts, rendered from the same payout tables the games use, so the legend can never drift from the real payouts."]},
+{v:"V38",date:"Dec 8, 2026",items:["🎰 New Casino hub (Menu → 🎰 Casino) — Blackjack moved in as a tab, joined by Slots, Coin Flip and Dice. One Bank/Practice toggle switches all four games, and the hub header always shows your Bank balance and your practice chips.","🎰 Slots — 3 reels (👗 👠 💄 🍒 ⭐ 💎) with a staggered stop. Three of a kind pays 💎 50×, ⭐ 25×, 👗 15×, 👠 10×, 💄 8×, 🍒 5×; two matching on the first two reels pays 2×.","🪙 Coin Flip — call Heads or Tails, win pays 2×. 🎲 Dice — Over 7 / Under 7 pays 1:1 (a 7 loses), Lucky 7 pays 4:1. Every game has $5/$10/$25/$50/All-in quick chips, a Rebet button and remembers its last bet.","💰 One shared practice pot — the old blackjack fun chips (vj_bj_chips) migrate into the new shared balance (vj_casino_chips, 100 to start) exactly once. Practice mode never touches the Bank; Bank mode is the default when the Bank has money.","🎁 Daily bonus (Bank tab) — claim once a day: $10 on day 1, +$1 for each consecutive day, capped at $25. Miss a day and the streak resets to 1.","🃏 Blackjack improvements — Insurance when the dealer shows an Ace (half the bet, pays 2:1 if the dealer has blackjack), Surrender before your first hit (half the bet back), dealer peek (a dealer blackjack ends the hand right after the deal), keyboard shortcuts H/S/D/R, a Rebet button, a last-10-hands history, a cards-left-in-shoe counter, and the bet input remembers your last bet. Results now say it plainly — “Dealer busts — you win $10”, “Push — bet returned”.","🐛 Bug fixes — practice chips are one shared balance (the old per-game reset is gone), the mode toggle is blocked while any casino game is running (not just a blackjack hand), the bet quick-chips can’t be tapped mid-hand, a saved hand from V37 still restores with its insurance state, and the casino overlays stay out of printouts."]},
+{v:"V37",date:"Dec 8, 2026",items:["New: 🃏 Blackjack — play 21 against the dealer from the Menu. Standard rules, no insurance, no split; blackjack pays 3:2, a normal win 1:1, a push returns the bet. Hit, Stand, or Double down (double the bet, one more card, then stand). The dealer stands on all 17s, including soft 17.","Bets come from your Bank balance — a withdrawal when the hand is dealt, winnings deposited on a win, the bet returned on a push. If the Bank is empty, the game offers Practice mode with 100 fun chips, clearly labelled and stored separately, never touching the Bank, with a reset button when they run out.","Your current hand and stats (hands played/won/lost/pushed, blackjacks, biggest win, win streak) are saved, so closing the game keeps the hand. Esc closes it.","New: the toolbar action buttons are now one ☰ Menu dropdown — Random fit, Spin, Blackjack, lookbook, slideshow, backup, export and the rest all live there, so the Outfits tab is three rows shorter. The tabs, search, sort, Go-to-# and filter chips are unchanged. The menu closes on Esc or an outside click and supports arrow-key navigation."]},
+{v:"V36",date:"Dec 8, 2026",items:["🎡 New spin wheel roulette — tap 🎡 Spin in the toolbar to open a real 12-slice wheel and hit SPIN to land on a fit. The wheel samples 12 fits from the same pool as 🎲 Random fit (Any fit / Not bought yet / Favorites only / Wishlist only), picks the winner first, then spins several full turns with a slow ease-out so the pointer stops exactly on it. When it lands, the winning fit shows big with its photo, top + bottoms and value, plus View fit, Spin again, Wore it and Buy buttons, confetti, and a last-8-spins strip (saved in your browser — tap one to jump to it). Empty pools get a friendly message instead of a crash, double spins are ignored, and with animations off (or reduced motion) the wheel resolves instantly. It follows your accent, theme and dark mode.","Nothing else changed: all 157 outfits, V35's 16 new fits, V34's bug fixes, UI polish, mobile, customization and QoL, V33's 24 new fits, V32's 4 new fits, V31's 2 new fits, V30's bug fixes, V27's sprite sheets, V26's customize pop-up, V25's working song previews, V24's cover photo, V23's worn-it counter / poll / roulette, V22's daily drip / bulk select / price tracker, V21's PDF lookbook / custom fonts / card styles, V20's fit notes / add by photo / duplicate detector, V19's achievements / share as image / grid density, V18's slideshow / on this day, V17's calendar / compare / mix and match, V16's Complete the look / printable lookbook / shop the look, V15's custom backgrounds, V14's Update Log / Insights / Wishlist / shortcuts, V13's RGB sliders + header gradient, V12's Outfit of the Day / confetti / vibe donut / favorite stamps, V11 colors + corner stickers, Bank + Expenses, backup/restore, import, save/export and filters all work as before."]},
 {v:"V35",date:"Dec 8, 2026",items:["\U0001f457 16 new fits (#149\u2013164) \u2014 now 157 outfits, 89 thongs, 24 lace. #149 white crop top + distressed denim shorts, #150 beige & white striped off-shoulder midi dress, #151 pink strapless tube top + black lace shorts (looks like Outfit 55 again), #152 navy crop top + gray sweatpants, #153 navy polka-dot midi dress, #154 pink & white striped knit set, #155 black top + light-wash jeans, #156 white crochet cover-up dress, #157 black polka-dot halter top + cream skirt, #158 black sweatshirt + pink sweatpants (front + back photos), #159 red lace halter dress, #160 pink halter mini dress + tiara, #161 black tee + cream shorts, #162 navy halter mini dress, #163 black halter maxi dress with thigh slit + strappy heels (parking lot at sunset), #164 red top + black shorts (same top as Outfit 119). All 17 frames were clean \u2014 no captions, no songs, no dates \u2014 so the new fits are dated ~Dec 8, 2026.","\U0001f4e6 Still GitHub-friendly \u2014 15 sprite sheets, 176 photos, static, no build, deploys to Pages as-is"]},
  {v:"V34",date:"Dec 8, 2026",items:["🐛 Bug fixes — the header stats bar is a proper row again (a bank style was hijacking it), Share-as-image and the Bank export now download on iOS Safari, the Completionist badge counts all 141 fits, an import with no number gets the next free number instead of #0, and stale poll votes are pruned on boot","✨ UI polish — cards lift on keyboard focus too, responsive title size, toast with a shadow, a “Loading fits…” state, and visible focus rings on photos","📱 Mobile — every tap target is at least 44px on touch screens, the tab bar sticks while you scroll, safe-area insets on the floating buttons, and outfit photos now load lazily as you scroll (faster first paint, less data)","🎨 More customization — 6 one-tap theme presets (Blush, Midnight, Ocean, Sunset, Forest, Pastel), 6 more accent colors, 4 more fonts, Glass and Outline card styles, a Roomy grid, a Grid/List view toggle, two new sorts (Worn again first, Top A–Z), an animations on/off switch, a compact mode, and a Reset customization button","⌨️ Quality of life — keyboard shortcuts (? for the list, f/w/c for favorites/wishlist/clear), jump to any outfit by number, a recently-viewed strip, select-all-shown in bulk mode, search now matches the est. value and #numbers, outfit/song counts on the tabs, export favorites as a file, copy a fit from the lightbox, and a dismissible first-run hint","📦 Still GitHub-friendly — 29 files, static, no build, deploys to Pages as-is"]},
 {v:"V33",date:"Dec 8, 2026",items:["👗 24 new fits — #118 pink & white striped mini dress, #119 red top mirror selfie, #121 NY sweatshirt (Outfit 51 again), #123 white loungewear set, #124 brown crop top, #125/#126 black knot top + denim shorts, #127 red ribbed mini dress, #129 dark green crop top + striped shorts, #130 navy crop top, #131 black crop top + floral pants, #133 SENIOR 2026 hoodie, #134 pinstripe set, #135 black bodysuit (Outfits 94/108 again), #136 camo jacket + floral pants, #137 striped knit set, #138 cream tie-front top + blue skirt, #139 burgundy dress (Outfit 81 again), #140 dark green set, #143 pink striped loungewear, #144 navy crop top + white sweatpants, #145 satin pajamas, #146 cable-knit sweater + plaid skirt, #147 black lace bikini — plus new photos for #24 and #66","🎵 Songs: Post to Be — Omarion feat. Chris Brown & Jhené Aiko, Cognac Queen — Megan Thee Stallion, It's A Wrap — Mariah Carey, Rocketeer — Far East Movement, She Da Shit — Joe Moses, Watch Me (Whip/Nae Nae) — Silento, Super Freaky Girl — Nicki Minaj, Bad As The Rest — Jessie Murph, No Flex Zone — Rae Sremmurd, Bow Bow Bow, Which One — JYT, Voices — Big Boogie, Pop Out — Big Boogie, DOD — JT (#66)","🚫 Blocked photos (play button / popup couldn't be removed cleanly, numbers reserved): #120 yellow ruched dress, #122 gingham dress, #128 black romper, #132 pinstripe set (night out), #142 pink hoodie set, #148 buffalo-plaid pants. IMG_4374 skipped as a duplicate of #83."]},
@@ -766,7 +1469,7 @@ var UPDATES=[
 {v:"V2",date:"Nov 27, 2026",items:["The original 61-outfit log — top, bottoms, shoes, socks, value, vibe, weather and songs"]}];
 function renderLog(){
  var el=$("#updatelog");if(!el)return;
- el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V35</b> — '+O.length+' outfits and counting.</p>'+
+ el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V39</b> — '+O.length+' outfits and counting.</p>'+
  UPDATES.map(function(u,i){return '<div class="logv"><h3>'+u.v+(i===0?'<span class="latest">Latest</span>':"")+'</h3><div class="vdate">'+u.date+'</div><ul>'+u.items.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"}).join("")+"</div>"}
 function renderInsights(){
  var el=$("#insights");if(!el)return;

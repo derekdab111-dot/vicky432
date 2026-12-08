@@ -249,7 +249,7 @@ h2 small{font:400 .75rem system-ui,sans-serif;color:var(--mute)}
 .custsec{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0;font-family:system-ui,sans-serif}
 #custpanel.min .custbody{display:none}
 #custpanel.min{max-height:none}
-@media print{nav,.tools,.chips,.bar2,#top,#theme,.ov,.cp,.ths,#toast,.stk,.customrow,.rgbrow,.bgrow,#coverph,#confetti,#custpanel,#custfab,#hint,#recent,#shortcuts,#lbcopy{display:none!important}body{background:#fff;color:#000}.grid{grid-template-columns:repeat(2,1fr)}.card{break-inside:avoid}}
+@media print{nav,.tools,.chips,.bar2,#top,#theme,.ov,.cp,.ths,#toast,.stk,.customrow,.rgbrow,.bgrow,#coverph,#confetti,#custpanel,#custfab,#hint,#recent,#shortcuts,#lbcopy,#wheelov,#bjov{display:none!important}body{background:#fff;color:#000}.grid{grid-template-columns:repeat(2,1fr)}.card{break-inside:avoid}}
 
 /* V28: mobile-friendly — the card's 9 buttons never wrapped (they were
    clipped by the card on every screen, worst on a phone), the grid's 300px
@@ -332,3 +332,96 @@ body.selmode #selall{display:inline-block}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:.9rem;font-family:system-ui,sans-serif}
 .keys dt{font-weight:700;color:var(--acc)}
 .keys dd{margin:0}
+
+/* V36: spin wheel — follows the app's CSS variables (accent, theme, dark mode) */
+#wheelov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:38;display:grid;place-items:center;padding:16px}
+#wheelov[hidden]{display:none}
+.wheelbox{max-width:480px;width:100%;text-align:center;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.wheelwrap{position:relative;width:min(320px,86vw);margin:10px auto 6px}
+#wheel{display:block;width:100%;height:auto;transition:transform 4.2s cubic-bezier(.12,.8,.08,1)}
+.wheelptr{position:absolute;top:-4px;left:50%;transform:translateX(-50%);font-size:1.7rem;line-height:1;color:var(--acc);z-index:2;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.wheelhub{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:68px;height:68px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.5rem;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.wslice{fill:var(--acc);stroke:var(--card);stroke-width:2}
+.wslice.ev{fill:var(--chip)}
+.wslab{fill:#fff;font:700 15px system-ui,-apple-system,"Segoe UI",sans-serif;text-anchor:middle;paint-order:stroke;stroke:rgba(0,0,0,.35);stroke-width:3px;pointer-events:none}
+.wslab.ev{fill:var(--ink);stroke:none}
+.wheelctl{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0 4px}
+#spinbtn{min-height:48px;min-width:140px;padding:12px 28px;font-size:1.15rem;font-weight:700}
+#spinbtn:disabled{opacity:.55;cursor:not-allowed}
+.wheelres{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:12px 0 4px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.wresph{flex:0 0 96px}
+.wresph .ph{width:96px;height:128px;border-radius:8px}
+.wresph img{width:96px;height:128px;object-fit:cover;border-radius:8px}
+.wresin{flex:1;min-width:0}
+.wresin h3{margin:2px 0 4px;font-size:1.05rem}
+.wresin p{margin:2px 0}
+.wresin .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wheelhist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin-top:10px}
+.wheelhist .note{margin:0}
+@media (max-width:600px){
+ .wheelbox{padding:14px}
+ .wresph{flex-basis:84px}
+ .wresph .ph{width:84px;height:112px}
+ .wresph img{width:84px;height:112px}
+}
+
+/* V37: toolbar dropdown menu — the three rows of action buttons collapsed into one ☰ Menu */
+.menuwrap{position:relative}
+#menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);padding:6px;min-width:280px;max-width:calc(100vw - 32px);max-height:min(72vh,600px);overflow:auto;display:flex;flex-direction:column;gap:2px}
+#menu[hidden]{display:none}
+#menu button,#menu label.filebtn{display:flex;align-items:center;gap:8px;width:100%;text-align:left;min-height:44px;padding:10px 12px!important;border-radius:8px;border:0;background:none;color:var(--ink)!important;cursor:pointer;font-size:.95rem!important}
+#menu button:hover,#menu button:focus-visible,#menu label.filebtn:hover,#menu label.filebtn:focus-visible{background:var(--chip);outline:none}
+#menu button.on::before{content:"✓ "}
+#menu select{width:100%;min-height:44px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+#menu .menusep{border-top:1px solid var(--line);margin:5px 2px}
+/* V37: blackjack — DOM cards, no images, so tests can exercise the game */
+#bjov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:38;display:grid;place-items:center;padding:16px}
+#bjov[hidden]{display:none}
+.bjbox{max-width:520px;width:100%;text-align:center;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+.bjmode{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+.bjbet{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+.bjbet input{width:96px;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.bjarea{display:flex;flex-direction:column;gap:10px;margin:10px 0}
+.bjhand h3{margin:0 0 6px}
+.bjcards{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:64px}
+.bjcard{display:inline-flex;align-items:center;justify-content:center;width:52px;height:72px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#222;font:700 1.15rem system-ui,sans-serif;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.bjcard.red{color:#c0392b}
+.bjcard.back{background:repeating-linear-gradient(45deg,var(--acc),var(--acc) 6px,#fff 6px,#fff 12px)}
+.bjcard.deal{animation:bjdeal .25s ease-out}
+@keyframes bjdeal{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+.bjctl{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0 4px}
+.bjctl button{min-height:44px}
+#bjdeal{min-height:48px;min-width:120px;padding:12px 28px;font-size:1.1rem;font-weight:700}
+.bjstats{margin-top:8px}
+.bjfoot{margin-top:4px}
+@media (max-width:600px){.bjbox{padding:14px}.bjcard{width:46px;height:64px}#menu{min-width:min(280px,calc(100vw - 32px))}}
+
+/* V38: casino hub — tabbed Blackjack / Slots / Coin Flip / Dice, shared
+   practice chips, daily bonus. Buttons stay 44px+, panes fit 360px. */
+.casinobox{max-width:560px}
+.casinobal{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+.casinotabs{display:flex;flex-wrap:wrap;margin:6px 0 2px}
+.casinotabs button{flex:1;min-width:0;white-space:nowrap}
+.caspane{margin-top:10px}
+.caspane[hidden]{display:none}
+.bjins{border:1px solid var(--acc);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--chip)}
+.bjins p{margin:0 0 8px}
+.bjhist{margin-top:12px;text-align:left}
+.bjhist h3{margin:0 0 4px;font-size:.9rem}
+.bjhist ul{list-style:none;margin:0 0 6px;padding:0;font-size:.85rem;font-family:system-ui,sans-serif}
+.bjhist li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.bjhist li.none{display:block;color:var(--mute);border:0}
+.slotreels{display:flex;gap:10px;justify-content:center;margin:14px 0}
+.slotreel{font-size:2.6rem;width:76px;height:76px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.coinrow{display:flex;justify-content:center;margin:14px 0}
+.coinface{font-size:3rem;display:inline-block}
+.coinface.flipping{animation:coinflip .65s ease-in-out}
+@keyframes coinflip{0%{transform:rotateY(0)}50%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+.dicerow{display:flex;gap:10px;justify-content:center;align-items:center;margin:14px 0}
+.die{font-size:2.6rem;width:64px;height:64px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.caspane .bjctl button{min-height:44px}
+#slotsspin,#coinflip,#diceroll{min-height:48px;min-width:120px;padding:12px 28px;font-size:1.1rem;font-weight:700}
+.dailyrow{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+#dailybtn{min-height:44px}
+#dailybtn:disabled{opacity:.55;cursor:not-allowed}
+@media (max-width:600px){.casinobox{padding:14px}.slotreel{width:64px;height:64px;font-size:2.2rem}.die{width:56px;height:56px;font-size:2.2rem}.casinotabs button{font-size:.72rem!important;padding:4px 6px!important}}

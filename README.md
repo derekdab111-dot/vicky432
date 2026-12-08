@@ -1,4 +1,4 @@
-# Victoria Jaimes · Outfit Log (V35 — 16 new fits; now 157 outfits / 176 photos)
+# Victoria Jaimes · Outfit Log (V39 — casino payouts shown clearly; 157 outfits / 176 photos)
 
 A static, no-build website that catalogs outfits from video screenshots: top, bottoms, shoes, socks, bra, panties, estimated value, vibe, weather, day, and sound. Plus a Songs tab and a Bank tab. Every fit links to its screenshots, and every field is click-to-copy.
 
@@ -32,6 +32,36 @@ python3 -m http.server
     # the 176 outfit photos live on the sheets, 12 per sheet (3 cols × 4 rows);
     # the originals are kept in victoria-photos/ (not in the repo)
 ```
+
+## What's new in V39
+
+- 💰 **Casino wins show the total returned**: a win now says "$10.00 back on your $5.00 bet (2:1)" instead of just the profit, so the 2:1 payout is obvious at a glance. No payout amounts changed — a normal win still pays 2:1, blackjack 2.5×, three diamonds 50×, Lucky 7 5×.
+- 📋 **Payout legend in the Casino hub**: every game tab lists its payouts, rendered from the same payout tables the games use, so the legend can never drift from the real payouts.
+- No outfit data changed: still 157 outfits / 176 photos.
+
+## What's new in V38
+
+- 🎰 **Casino hub** (Menu → 🎰 Casino): Blackjack moved in as a tab, joined by **Slots**, **Coin Flip** and **Dice**. One Bank/Practice toggle switches all four games, and the hub header always shows your Bank balance and your practice chips. Esc closes the hub.
+- 🎰 **Slots**: 3 reels (👗 👠 💄 🍒 ⭐ 💎) with a staggered stop. Three of a kind pays 💎 50×, ⭐ 25×, 👗 15×, 👠 10×, 💄 8×, 🍒 5×; two matching on the first two reels pays 2×.
+- 🪙 **Coin Flip**: call Heads or Tails, win pays 2×. 🎲 **Dice**: Over 7 / Under 7 pays 1:1 (a 7 loses), Lucky 7 pays 4:1. Every game has $5/$10/$25/$50/All-in quick chips, a Rebet button, and remembers its last bet.
+- 💰 **One shared practice pot**: the old blackjack fun chips (`vj_bj_chips`) migrate into the new shared balance (`vj_casino_chips`, 100 to start) exactly once. Practice mode never touches the Bank; Bank mode is the default when the Bank has money.
+- 🎁 **Daily bonus** (Bank tab): claim once a day — $10 on day 1, +$1 for each consecutive day, capped at $25. Miss a day and the streak resets to 1.
+- 🃏 **Blackjack improvements**: Insurance when the dealer shows an Ace (half the bet, pays 2:1 if the dealer has blackjack), Surrender before your first hit (half the bet back), dealer peek (a dealer blackjack ends the hand right after the deal), keyboard shortcuts H/S/D/R, a Rebet button, a last-10-hands history, a cards-left-in-shoe counter, and the bet input remembers your last bet. Results now say it plainly — "Dealer busts — you win $10", "Push — bet returned".
+- 🐛 **Bug fixes**: practice chips are one shared balance (the old per-game reset is gone), the mode toggle is blocked while any casino game is running (not just a blackjack hand), the bet quick-chips can't be tapped mid-hand, and a saved hand from V37 still restores with its insurance state.
+- No outfit data changed: still 157 outfits / 176 photos.
+
+## What's new in V37
+
+- 🃏 **Blackjack** (Menu → Blackjack): play 21 against the dealer. Standard rules, no insurance, no split. Blackjack pays 3:2, a normal win 1:1, a push returns the bet. Hit, Stand, or Double down (double the bet, one more card, then stand). The dealer stands on all 17s, including soft 17.
+- Bets come from your **Bank balance** (a withdrawal when the hand is dealt, winnings deposited on a win, the bet returned on a push). If the Bank is empty, the game offers **Practice mode** with 100 fun chips — clearly labelled, stored separately, never touching the Bank, with a reset button.
+- Your current hand and stats (hands played/won/lost/pushed, blackjacks, biggest win, streak) are saved, so closing the game keeps the hand. Esc closes it.
+- ☰ **Menu**: the toolbar action buttons (Random fit, Spin, lookbook, slideshow, backup, export, and the rest) now live in one dropdown menu, so the Outfits tab is three rows shorter. The tabs, search, sort, Go-to-# and filter chips are unchanged. The menu opens/closes on click, closes on Esc or an outside click, and supports arrow-key navigation.
+- No outfit data changed: still 157 outfits / 176 photos.
+
+## What's new in V36
+
+- **🎡 New spin wheel roulette — spin to get a fit.** A 🎡 Spin button sits next to 🎲 Random fit in the toolbar and opens a real 12-slice wheel with a pointer at the top and a big SPIN button. Each spin samples 12 fits from the same pool as Random fit (Any fit / Not bought yet / Favorites only / Wishlist only — the wheel's rule select stays in sync with the toolbar one), picks the winner first, then spins several full turns with a slow ease-out so the pointer stops exactly on the winner's slice. When it lands, the winning fit shows big with its photo, outfit number, top + bottoms and value, plus View fit, Spin again, Wore it and Buy buttons, confetti, and a last-8-spins strip (saved in `vj_spins` — tap one to jump to it). Empty pools show a friendly message and disable SPIN instead of crashing, spins while one is running are ignored, Spin again re-samples a fresh 12, and with animations off (or reduced motion) the wheel resolves instantly. The wheel follows your accent color, theme presets and dark mode, the SPIN button is a 48px touch target, and the wheel scales down cleanly at 360px.
+- **Nothing else changed:** all 157 outfits, V35's 16 new fits, V34's bug fixes, UI polish, mobile, customization and QoL, V33's 24 new fits, V32's 4 new fits, V31's 2 new fits, V30's bug fixes, V27's sprite sheets, V26's customize pop-up, V25's working song previews, V24's cover photo, V23's worn-it counter / poll / roulette, V22's daily drip / bulk select / price tracker, V21's PDF lookbook / custom fonts / card styles, V20's fit notes / add by photo / duplicate detector, V19's achievements / share as image / grid density, V18's slideshow / on this day, V17's calendar / compare / mix and match, V16's Complete the look / printable lookbook / shop the look, V15's custom backgrounds, V14's Update Log / Insights / Wishlist / shortcuts, V13's RGB sliders + header gradient, V12's Outfit of the Day / confetti / vibe donut / favorite stamps, V11 colors + corner stickers, Bank + Expenses, backup/restore, import, save/export and filters all work as before.
 
 ## What's new in V35
 
