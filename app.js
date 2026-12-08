@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 var O=window.OUTFITS||[],BY={},CARDS={};
-/* V6: outfits saved in this browser with "Save outfit" live in localStorage (vj_added) and are merged in here, before any cards/filters/stats are built, so they behave like the other 111. */
+/* V6: outfits saved in this browser with "Save outfit" live in localStorage (vj_added) and are merged in here, before any cards/filters/stats are built, so they behave like the other 157. */
 try{var _baseN={};O.forEach(function(o){_baseN[o.n]=1});
 var _added=JSON.parse(localStorage.getItem("vj_added")||"[]"),_seen={};
 if(Array.isArray(_added))_added.forEach(function(a){if(a&&a.n&&!_baseN[a.n]&&!_seen[a.n]){_seen[a.n]=1;a._added=true;O.push(a)}})}catch(e){}
@@ -14,7 +14,8 @@ function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;
 var mem={};
 var store={
  get:function(k,d){try{var v=localStorage.getItem(k);if(v!==null)return JSON.parse(v)}catch(e){}return k in mem?mem[k]:d},
- set:function(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+ set:function(k,v){mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+ remove:function(k){delete mem[k];try{localStorage.removeItem(k)}catch(e){}}
 };
 
 /* ---------- helpers ---------- */
@@ -67,7 +68,7 @@ function price(o){return Math.round(o._v.mid)}
 /* V27: photos live on sprite sheets (3 cols x 4 rows, 12 per sheet) so the
    whole site is under 100 files for GitHub's web uploader. The imgs[] values
    in the data are unchanged — this maps a photo path to its cell on a sheet.
-   Only the 111 original fits have sheet cells; added fits keep plain <img>
+   Only the 157 original fits have sheet cells; added fits keep plain <img>
    tags (their photos are data URLs, not sheet photos). */
 function photoSlot(src){
  var o=null;for(var i=0;i<O.length;i++){var x=O[i];if(!x._added&&(x.imgs||[]).indexOf(src)>-1){o=x;break}}
@@ -76,11 +77,22 @@ function photoSlot(src){
  var q=gi%12;
  return {sheet:"images/sheet-"+("0"+(Math.floor(gi/12)+1)).slice(-2)+".jpg",col:q%3,row:Math.floor(q/3)}}
 function phPos(s){return (s.col*50)+"% "+(s.row*100/3).toFixed(2)+"%"}
-function imgHTML(src,cls,extra){
+function imgHTML(src,cls,extra,lazy){
  var s=photoSlot(src);
- if(s)return '<div class="ph '+(cls||"")+'" style="background-image:url('+s.sheet+');background-size:300% 400%;background-position:'+phPos(s)+'"'+(extra||"")+"></div>";
+ if(s){
+  /* V34: grid photos load lazily — the sheet only loads when the card scrolls
+     near the viewport (IntersectionObserver). No observer (old browsers, the
+     jsdom tests) means load everything right away, like before. */
+  if(lazy&&typeof IntersectionObserver!=="undefined")return '<div class="ph '+(cls||"")+'" data-sheet="'+s.sheet+'" data-pos="'+phPos(s)+'"'+(extra||"")+"></div>";
+  return '<div class="ph '+(cls||"")+'" style="background-image:url('+s.sheet+');background-size:300% 400%;background-position:'+phPos(s)+'"'+(extra||"")+"></div>"}
  return '<img class="'+(cls||"")+'" src="'+src+'"'+(extra||"")+">"}
+var photoIO=null;
+function watchPhotos(){
+ if(typeof IntersectionObserver==="undefined"){$$(".ph[data-sheet]").forEach(function(el){el.style.backgroundImage="url("+el.dataset.sheet+")";el.style.backgroundSize="300% 400%";el.style.backgroundPosition=el.dataset.pos;el.removeAttribute("data-sheet")});return}
+ if(!photoIO)photoIO=new IntersectionObserver(function(es){es.forEach(function(en){if(!en.isIntersecting)return;var el=en.target;el.style.backgroundImage="url("+el.dataset.sheet+")";el.style.backgroundSize="300% 400%";el.style.backgroundPosition=el.dataset.pos;el.removeAttribute("data-sheet");photoIO.unobserve(el)})},{rootMargin:"200px"});
+ $$(".ph[data-sheet]").forEach(function(el){photoIO.observe(el)})}
 function setPhoto(el,src){
+ try{el.removeAttribute("data-sheet")}catch(e){}
  var s=photoSlot(src);
  if(s){el.style.backgroundImage="url("+s.sheet+")";el.style.backgroundSize="300% 400%";el.style.backgroundPosition=phPos(s);if(el.tagName==="IMG")el.removeAttribute("src")}
  else if(el.tagName==="IMG"){el.src=src}
@@ -94,16 +106,16 @@ function phOrNone(src,cls,extra){
 function card(o){
  var e=document.createElement("article");e.className="card"+(o._added?" added":"");e.id="o"+o.n;
  var sTxt=o.songs.map(sgText).concat(o.covers).join(" · ");
- e.dataset.q=[o.top,o.bottoms,o.shoes,o.socks,o.bra||"",o.panties||"",o.vibe,o.weather,o.day,o.date,o.acc,o.cap,sTxt,"outfit "+o.n].join(" ").toLowerCase();
+ e.dataset.q=[o.top,o.bottoms,o.shoes,o.socks,o.bra||"",o.panties||"",o.vibe,o.weather,o.day,o.date,o.value,o.acc,o.cap,sTxt,"outfit "+o.n].join(" ").toLowerCase();
  var rows=[["top",o.top],["bottoms",o.bottoms],["shoes",o.shoes,o.sug],["socks",o.socks,o.ssug],["vibe",o.vibe],["weather",o.weather],["day",o.day]];
  if(o.bra)rows.splice(4,0,["bra",o.bra,o.bsug]);
  if(o.panties)rows.splice(o.bra?5:4,0,["panties",o.panties,o.psug]);
  if(o.acc&&o.acc!=="None visible")rows.push(["extras",o.acc]);
  if(sTxt)rows.push(["sound",o.songs.map(sgText).concat(o.covers.map(function(c){return c+" (cover art)"})).join(" · ")]);
  var imgs=o.imgs||[];
- var th=imgs.length>1?'<div class="ths">'+imgs.map(function(p,i){return imgHTML(p,(i?"":"on"),' data-i="'+i+'" aria-label="Outfit '+o.n+' photo '+(i+1)+'"')}).join("")+"</div>":"";
+ var th=imgs.length>1?'<div class="ths">'+imgs.map(function(p,i){return imgHTML(p,(i?"":"on"),' data-i="'+i+'" aria-label="Outfit '+o.n+' photo '+(i+1)+'"',true)}).join("")+"</div>":"";
  var rep=o.rep&&o.rep.length?'<div class="rep">Same fit again:'+o.rep.map(function(n){return '<a data-go="'+n+'">Outfit '+n+"</a>"}).join("")+"</div>":"";
- e.innerHTML='<div class="fit">'+(imgs.length?imgHTML(imgs[0],"m",' data-i="0" tabindex="0" aria-label="Outfit '+o.n+' — '+esc(o.vibe||'')+'" loading="lazy" decoding="async"'):'<div class="m noimg">No photo</div>')+'<button class="ov lnk" title="Copy link to this fit" aria-label="Copy link">🔗</button><button class="ov star" title="Favorite" aria-label="Favorite">☆</button><button class="ov sel" title="Select" aria-label="Select">☐</button><button class="ov cov" title="Set as cover photo" aria-label="Set as cover photo">🖼️</button></div>'+th+
+ e.innerHTML='<div class="fit">'+(imgs.length?imgHTML(imgs[0],"m",' data-i="0" tabindex="0" aria-label="Outfit '+o.n+' — '+esc(o.vibe||'')+'" loading="lazy" decoding="async"',true):'<div class="m noimg">No photo</div>')+'<button class="ov lnk" title="Copy link to this fit" aria-label="Copy link">🔗</button><button class="ov star" title="Favorite" aria-label="Favorite">☆</button><button class="ov sel" title="Select" aria-label="Select">☐</button><button class="ov cov" title="Set as cover photo" aria-label="Set as cover photo">🖼️</button></div>'+th+
  '<div class="in"><div class="top"><b>Outfit '+o.n+'</b>'+(o._added?'<span class="addedtag">Added by you</span>':'')+'<span>'+esc(o.date)+' · '+esc(o.day)+'</span></div><div class="cap">'+(o.cap?esc(o.cap):"no caption")+'</div><div class="fnote" hidden></div><dl>'+
  rows.map(function(r){return "<dt>"+r[0]+":</dt><dd"+(r[2]?' class="sug"':"")+">"+esc(r[1])+"</dd>"}).join("")+
  '</dl>'+rep+'<div class="row"><span class="val" title="Tap to copy">est. value '+esc(o.value)+'</span><span class="worn" hidden></span><div class="btns"><button class="cp buy"></button><button class="cp want">💭 Want</button><button class="cp similar">🔍 Similar</button><a class="cp shop" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q='+encodeURIComponent(o.top+" "+o.bottoms)+'">🛍️ Shop</a><button class="cp cmp">⚖️ Compare</button><button class="cp share">📸 Share</button><button class="cp note">📝 Note</button><button class="cp wornbtn">👗 Wore it</button><button class="cp copyfit">Copy fit</button>'+(o._added?'<button class="cp deladded">Delete</button>':"")+'</div></div></div>';
@@ -131,7 +143,9 @@ var SORTS={
  old:function(a,b){return a.iso<b.iso?-1:a.iso>b.iso?1:a.n-b.n},
  num:function(a,b){return a.n-b.n},
  hi:function(a,b){return b._v.mid-a._v.mid||b.n-a.n},
- lo:function(a,b){return a._v.mid-b._v.mid||a.n-b.n}
+ lo:function(a,b){return a._v.mid-b._v.mid||a.n-b.n},
+ rep:function(a,b){return((b.rep||[]).length)-((a.rep||[]).length)||SORTS.new(a,b)},
+ az:function(a,b){var x=a.top.toLowerCase(),y=b.top.toLowerCase();return x<y?-1:x>y?1:a.n-b.n}
 };
 var COLORS=["black","white","red","pink","blue","navy","gray","cream","brown","burgundy","green","teal","maroon","taupe"];
 function hasColor(o,c){return(o.top+" "+o.bottoms+" "+(o.bra||"")+" "+(o.panties||"")+" "+o.socks+" "+o.shoes).toLowerCase().replace(/grey/g,"gray").indexOf(c)>-1}
@@ -150,14 +164,16 @@ function match(o,c){
  if(st.f.rep&&!(o.rep&&o.rep.length))return false;
  if(st.f.song&&!(o.songs.length||o.covers.length))return false;
  for(var i=0;i<st.c.length;i++)if(!hasColor(o,st.c[i]))return false;
- var w=st.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
+ var w=st.q.toLowerCase().replace(/#/g,"").trim().split(/\s+/).filter(Boolean);
  for(var j=0;j<w.length;j++)if(c.dataset.q.indexOf(w[j])<0)return false;
  return true}
 function apply(){
- var shown=0;
- O.slice().sort(SORTS[st.sort]||SORTS.new).forEach(function(o){var c=CARDS[o.n];grid.appendChild(c);var ok=match(o,c);c.hidden=!ok;if(ok)shown++});
+ var shown=0, frag=document.createDocumentFragment();
+ O.slice().sort(SORTS[st.sort]||SORTS.new).forEach(function(o){var c=CARDS[o.n];frag.appendChild(c);var ok=match(o,c);c.hidden=!ok;if(ok)shown++});
+ grid.appendChild(frag);
  $("#shown").textContent="Showing "+shown+" of "+O.length;
- $("#empty").hidden=shown>0}
+ $("#empty").hidden=shown>0;
+ var ld=$("#loading");if(ld)ld.hidden=true}
 function shownFits(){return $$(".card",grid).filter(function(c){return!c.hidden}).map(function(c){return BY[+c.id.slice(1)]})}
 
 /* chips + month select */
@@ -269,12 +285,13 @@ $("#insights").addEventListener("click",function(e){
  else if(e.target.dataset.mixdel){MIX.splice(+e.target.dataset.mixdel,1);store.set("vj_mix",MIX);renderInsights();toast("Combo deleted")}});
 function download(name,text,type){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:type||"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000)}
 var expBtn=$("#exp");if(expBtn)expBtn.onclick=function(){download("outfits.json",JSON.stringify(O,null,1),"application/json");toast("Downloaded outfits.json ("+O.length+" fits)")};
-/* V7: import added outfits back from an export (the Bank already had this; outfits did not, so an export was a one-way backup). Accepts a full "Export outfits JSON" file (111 + added), a single outfit JSON, or {outfits:[...]}. A fit already here with the same top + bottoms is skipped, a number clash with a different fit gets the next free number. Shared with the V8 backup restore, so both paths follow the same rules. Returns {imp, skip}. */
+/* V7: import added outfits back from an export (the Bank already had this; outfits did not, so an export was a one-way backup). Accepts a full "Export outfits JSON" file (157 + added), a single outfit JSON, or {outfits:[...]}. A fit already here with the same top + bottoms is skipped, a number clash with a different fit gets the next free number. Shared with the V8 backup restore, so both paths follow the same rules. Returns {imp, skip}. */
 function importAddedList(list){
  var have={};O.forEach(function(o){have[o.n]=1});var added=getAdded();added.forEach(function(a){if(a&&a.n)have[a.n]=1});var next=Math.max.apply(null,O.map(function(o){return o.n}).concat(added.map(function(a){return a.n||0})))+1,imp=0,skip=0;
  list.forEach(function(c){if(!c||!c.top||!c.bottoms||!c.iso)return skip++;
   var n=+c.n||0;
-  if(have[n]){var ex=BY[n]||added.filter(function(x){return +x.n===n})[0];if(ex&&String(ex.top)===String(c.top)&&String(ex.bottoms)===String(c.bottoms))return skip++;n=next++}
+  if(!n)n=next++;
+  else if(have[n]){var ex=BY[n]||added.filter(function(x){return +x.n===n})[0];if(ex&&String(ex.top)===String(c.top)&&String(ex.bottoms)===String(c.bottoms))return skip++;n=next++}
   var o={n:n,date:String(c.date||""),day:String(c.day||""),iso:String(c.iso),cap:String(c.cap||""),top:String(c.top),bottoms:String(c.bottoms),shoes:String(c.shoes||"White Air Force 1s (styled, not visible)"),sug:1,socks:String(c.socks||"White ankle socks (styled, not visible)"),ssug:1,bra:String(c.bra||""),bsug:1,panties:String(c.panties||""),psug:1,acc:String(c.acc||"None visible"),value:String(c.value||"$40–70"),vibe:String(c.vibe||""),weather:String(c.weather||""),imgs:Array.isArray(c.imgs)?c.imgs.filter(function(x){return x}):[],songs:Array.isArray(c.songs)?c.songs:[],covers:Array.isArray(c.covers)?c.covers:[],rep:Array.isArray(c.rep)?c.rep:[]};
   if(!o.bra||!o.panties)return skip++;
   added.push(o);have[n]=1;imp++});
@@ -320,7 +337,7 @@ function renderStats(){
 renderStats();
 /* ---------- navigate ---------- */
 function goTo(n){
- tab("o");var c=CARDS[n];if(!c)return;
+ tab("o");var c=CARDS[n];if(!c)return;noteRecent(n);
  if(c.hidden){clearFilters()}
  requestAnimationFrame(function(){c.scrollIntoView({behavior:"smooth",block:"center"})});
  c.classList.add("flash");setTimeout(function(){c.classList.remove("flash")},1800);
@@ -352,6 +369,7 @@ var lb={list:[],k:0};
 function lbShow(){if(!lb.list.length)return;var e=lb.list[lb.k];if(!e||!e[0].imgs||!e[0].imgs[e[1]])return;setPhoto($("#lbimg"),e[0].imgs[e[1]]);$("#lbimg").setAttribute("aria-label","Outfit "+e[0].n+" — photo "+(e[1]+1)+" of "+e[0].imgs.length);$("#lbc").textContent="Outfit "+e[0].n+" · photo "+(e[1]+1)+"/"+e[0].imgs.length+"   ("+(lb.k+1)+" of "+lb.list.length+")"}
 function openLB(o,i){
  if(!o||!o.imgs||!o.imgs.length)return toast("No photo on this fit");
+ noteRecent(o.n);
  lb.list=[];lb.k=0;
  shownFits().forEach(function(x){(x.imgs||[]).forEach(function(p,j){if(x===o&&j===i)lb.k=lb.list.length;lb.list.push([x,j])})});
  if(!lb.list.length)return;
@@ -370,9 +388,14 @@ $("#lbplay").onclick=function(){if(slideTimer)slideStop();else slideStart()};
 document.addEventListener("keydown",function(e){
  if(!$("#lb").hidden){if(e.key==="Escape"){slideStop();$("#lb").hidden=true}else if(e.key==="ArrowLeft")stepLB(-1);else if(e.key==="ArrowRight")stepLB(1);return}
  var tg=(e.target.tagName||"").toLowerCase();
+ if(e.key==="Escape"&&!$("#shortcuts").hidden){toggleShortcuts(false);return}
  if(e.key==="Escape"&&$("#q").value){$("#q").value="";st.q="";apply();return}
  if(e.key==="/"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){e.preventDefault();tab("o");$("#q").focus()}
- if(e.key==="r"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){e.preventDefault();var b=$("#rand");if(b)b.click()}});
+ else if(e.key==="r"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){e.preventDefault();var b=$("#rand");if(b)b.click()}
+ else if(e.key==="?"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){e.preventDefault();toggleShortcuts()}
+ else if(e.key==="f"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){var fc=$('#chips button[data-f="fav"]');if(fc)fc.click()}
+ else if(e.key==="w"&&tg!=="input"&&tg!=="textarea"&&tg!=="select"){var wc=$('#chips button[data-f="want"]');if(wc)wc.click()}
+ else if((e.key==="c"||e.key==="C")&&tg!=="input"&&tg!=="textarea"&&tg!=="select"&&!e.ctrlKey&&!e.metaKey){e.preventDefault();clearFilters();toast("Filters cleared")}});
 
 grid.addEventListener("keydown",function(ev){if(ev.key!=="Enter"&&ev.key!==" ")return;var t=ev.target;if(!t.matches||!t.matches(".m"))return;ev.preventDefault();var c=t.closest(".card");if(!c)return;openLB(BY[+c.id.slice(1)],+t.dataset.i||0)});
 grid.addEventListener("click",function(ev){
@@ -563,7 +586,7 @@ $("#bwant").addEventListener("click",function(e){
  if(e.target.dataset.go)goTo(+e.target.dataset.go);
  else if(e.target.dataset.clearwant){WANT=[];store.set("vj_want",WANT);renderStats();renderBank();apply();toast("Wishlist cleared")}});
 $("#bcopy").onclick=function(){copy(BK.tx.slice().sort(function(a,b){return a.date<b.date?-1:1}).map(function(t){return t.date+"  "+(t.type==="dep"?"+":"-")+m2(t.amt)+"  "+t.cat+(t.exp?" (expense)":"")+(t.note?" · "+t.note:"")}).join("\n")+"\nBalance: "+m2(bal()),"Ledger copied")};
-$("#bexp").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(BK,null,1)],{type:"application/json"}));a.download="victoria-bank-"+today()+".json";document.body.appendChild(a);a.click();document.body.removeChild(a);toast("Exported")};
+$("#bexp").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(BK,null,1)],{type:"application/json"}));a.download="victoria-bank-"+today()+".json";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast("Exported")};
 $("#bimp").onclick=function(){$("#bfile").click()};
 $("#bfile").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
  r.onload=function(){try{var d=JSON.parse(r.result);if(!d||!Array.isArray(d.tx))throw 0;
@@ -582,13 +605,13 @@ function tab(t){
  store.set("vj_tab",t);
  if(t==="b")renderBank();if(t==="s")renderSongs();if(t==="i")renderInsights();if(t==="l")renderLog()}
 $$("#tabs button").forEach(function(b){b.onclick=function(){tab(b.dataset.t);window.scrollTo(0,0)}});
-function applyTheme(){var t=store.get("vj_theme","auto");if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);$("#theme").textContent="Theme: "+t.charAt(0).toUpperCase()+t.slice(1)}
+function applyTheme(){var t=store.get("vj_theme","auto");if(t==="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",t);$("#theme").textContent="Theme: "+t.charAt(0).toUpperCase()+t.slice(1);syncPresetHighlight()}
 $("#theme").onclick=function(){var o=["auto","light","dark"],t=store.get("vj_theme","auto");store.set("vj_theme",o[(o.indexOf(t)+1)%3]);applyTheme()};
 /* V11: accent color + corner stickers. The accent is the one --acc variable the
 whole site already uses, so one inline override recolors buttons, chips, links,
 the balance and the progress bars in both light and dark mode. Stickers are
 inline SVGs pinned to the top corners, saved in this browser like the theme. */
-var ACCENTS=[["Pink","#d6537b"],["Purple","#9b5de5"],["Blue","#4a7ddb"],["Teal","#0e9594"],["Green","#43aa5b"],["Red","#e63946"],["Gold","#c9962e"]];
+var ACCENTS=[["Pink","#d6537b"],["Purple","#9b5de5"],["Blue","#4a7ddb"],["Teal","#0e9594"],["Green","#43aa5b"],["Red","#e63946"],["Gold","#c9962e"],["Orange","#e8590c"],["Rose","#ff6b9d"],["Violet","#7c3aed"],["Lime","#7cb518"],["Brown","#8b5e3c"],["Slate","#5c6b7a"]];
 function weedSVG(){var l="";[-52,-36,-18,0,18,36,52].forEach(function(a){l+='<path d="M50,88 C47,62 46,38 50,12 C54,38 53,62 50,88 Z" transform="rotate('+a+' 50 88)"/>';});return '<svg viewBox="0 0 100 100"><g fill="#2fa04f" stroke="#fff" stroke-width="2.5" stroke-linejoin="round">'+l+'<path d="M50,88 L50,97" fill="none"/></g></svg>'}
 function heartSVG(){return '<svg viewBox="0 0 100 100"><path d="M50,86 C22,62 14,44 22,30 C28,19 44,20 50,32 C56,20 72,19 78,30 C86,44 78,62 50,86 Z" fill="#ff5c8a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>'}
 function flowerSVG(){var p="";for(var a=0;a<6;a++){p+='<ellipse cx="50" cy="27" rx="12" ry="19" transform="rotate('+(a*60)+' 50 50)"/>';}return '<svg viewBox="0 0 100 100"><g fill="#ff9ec7" stroke="#fff" stroke-width="2">'+p+'</g><circle cx="50" cy="50" r="11" fill="#ffd166" stroke="#fff" stroke-width="2"/></svg>'}
@@ -597,12 +620,38 @@ var STICKERS={none:{label:"🚫 None",svg:function(){return""}},weed:{label:"�
 function hexToRgb(h){h=h.replace("#","");return{r:parseInt(h.slice(0,2),16),g:parseInt(h.slice(2,4),16),b:parseInt(h.slice(4,6),16)}}
 function rgbToHex(r,g,b){return"#"+[r,g,b].map(function(v){return("0"+(+v).toString(16)).slice(-2)}).join("")}
 function syncRGB(c){var rgb=hexToRgb(c),r=$("#rgbR"),g=$("#rgbG"),b=$("#rgbB");if(r){r.value=rgb.r;g.value=rgb.g;b.value=rgb.b}var rv=$("#rgbRv"),gv=$("#rgbGv"),bv=$("#rgbBv");if(rv){rv.textContent=rgb.r;gv.textContent=rgb.g;bv.textContent=rgb.b}var h=$("#rgbHex");if(h)h.textContent=c.toLowerCase()}
-function applyAccent(c){c=c||store.get("vj_accent","#d6537b");store.set("vj_accent",c);document.documentElement.style.setProperty("--acc",c);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c);$$("#accsw button").forEach(function(b){b.classList.toggle("on",b.dataset.c.toLowerCase()===String(c).toLowerCase())});var p=$("#accpick");if(p&&/^#[0-9a-fA-F]{6}$/.test(c))p.value=c;if(/^#[0-9a-fA-F]{6}$/.test(c))syncRGB(c)}
+function applyAccent(c){c=c||store.get("vj_accent","#d6537b");store.set("vj_accent",c);document.documentElement.style.setProperty("--acc",c);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",c);$$("#accsw button").forEach(function(b){b.classList.toggle("on",b.dataset.c.toLowerCase()===String(c).toLowerCase())});var p=$("#accpick");if(p&&/^#[0-9a-fA-F]{6}$/.test(c))p.value=c;if(/^#[0-9a-fA-F]{6}$/.test(c))syncRGB(c);syncPresetHighlight()}
 function applySticker(k){k=k||store.get("vj_sticker","none");if(!STICKERS[k])k="none";store.set("vj_sticker",k);var s=STICKERS[k].svg();["#stkL","#stkR"].forEach(function(id){var e=$(id);e.innerHTML=s;e.style.display=s?"":"none"});$$("#stksw button").forEach(function(b){b.classList.toggle("on",b.dataset.s===k)});O.forEach(function(o){if(FAV.indexOf(o.n)>-1)paintCard(o)})}
 (function(){var w=$("#accsw");if(w)w.innerHTML=ACCENTS.map(function(a){return '<button data-c="'+a[1]+'" title="'+a[0]+'" aria-label="'+a[0]+' accent" style="background:'+a[1]+'"></button>'}).join("");var s=$("#stksw");if(s)s.innerHTML=Object.keys(STICKERS).map(function(k){return '<button data-s="'+k+'">'+STICKERS[k].label+'</button>'}).join("")})();
 $("#accsw").addEventListener("click",function(e){var b=e.target.closest("button");if(b)applyAccent(b.dataset.c)});
 $("#accpick").addEventListener("input",function(){applyAccent(this.value)});
 $("#stksw").addEventListener("click",function(e){var b=e.target.closest("button");if(b)applySticker(b.dataset.s)});
+/* V34: theme presets — one tap sets the accent, the theme, the background
+   and the header gradient together. A preset is only a shortcut: it writes
+   the same vj_accent / vj_theme / vj_bg / vj_grad keys the manual controls
+   use, so old saves keep working, and the highlight is derived by comparing
+   the saved values (no extra key that can go stale). */
+var THEMEPRE=[
+ {name:"Blush",acc:"#d6537b",theme:"auto",bg:{mode:"theme",c1:"#fff7f9",c2:"#ffd6e7",ang:135},grad:{on:false,c1:"#d6537b",c2:"#9b5de5",ang:135}},
+ {name:"Midnight",acc:"#9b5de5",theme:"dark",bg:{mode:"gradient",c1:"#14101a",c2:"#3a2350",ang:135},grad:{on:true,c1:"#9b5de5",c2:"#4a7ddb",ang:135}},
+ {name:"Ocean",acc:"#4a7ddb",theme:"auto",bg:{mode:"gradient",c1:"#e8f6ff",c2:"#bcd9ff",ang:135},grad:{on:true,c1:"#4a7ddb",c2:"#0e9594",ang:135}},
+ {name:"Sunset",acc:"#e63946",theme:"auto",bg:{mode:"gradient",c1:"#fff1e6",c2:"#ffc9c9",ang:135},grad:{on:true,c1:"#e63946",c2:"#c9962e",ang:135}},
+ {name:"Forest",acc:"#43aa5b",theme:"auto",bg:{mode:"gradient",c1:"#f2fbf5",c2:"#cdeed9",ang:135},grad:{on:true,c1:"#43aa5b",c2:"#0e9594",ang:135}},
+ {name:"Pastel",acc:"#ff9ec7",theme:"auto",bg:{mode:"gradient",c1:"#f6f0ff",c2:"#ffe6f2",ang:135},grad:{on:true,c1:"#ff9ec7",c2:"#9b5de5",ang:135}}];
+function syncPresetHighlight(){
+ var acc=String(store.get("vj_accent","#d6537b")).toLowerCase(),th=store.get("vj_theme","auto"),
+ bg=store.get("vj_bg",{mode:"theme",c1:"#fff7f9",c2:"#ffd6e7",ang:135}),
+ gd=store.get("vj_grad",{on:false,c1:"#d6537b",c2:"#9b5de5",ang:135});
+ $$("#themepresets button").forEach(function(b){
+  var p=THEMEPRE.filter(function(x){return x.name===b.dataset.p})[0];if(!p){b.classList.remove("on");return}
+  b.classList.toggle("on",p.acc.toLowerCase()===acc&&p.theme===th&&p.bg.mode===bg.mode&&String(p.bg.c1).toLowerCase()===String(bg.c1).toLowerCase()&&String(p.bg.c2).toLowerCase()===String(bg.c2).toLowerCase()&&!!p.grad.on===!!gd.on&&String(p.grad.c1).toLowerCase()===String(gd.c1).toLowerCase()&&String(p.grad.c2).toLowerCase()===String(gd.c2).toLowerCase())})}
+(function(){var w=$("#themepresets");if(w)w.innerHTML=THEMEPRE.map(function(p){return '<button data-p="'+p.name+'" type="button" title="'+p.name+' theme">'+p.name+"</button>"}).join("")})();
+$("#themepresets").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ var p=THEMEPRE.filter(function(x){return x.name===b.dataset.p})[0];if(!p)return;
+ store.set("vj_themepreset",p.name);
+ store.set("vj_theme",p.theme);applyTheme();
+ applyAccent(p.acc);applyBg(p.bg);applyGrad(p.grad);
+ syncPresetHighlight();toast(p.name+" theme applied")});
 /* V13: RGB sliders for the accent color, and a custom header gradient.
    The sliders and the color input stay in sync both ways, and the gradient
    (two colors + an angle) is saved in vj_grad, so it comes back on reload. */
@@ -614,7 +663,7 @@ function applyGrad(g){
  if(hd)hd.style.background=g.on?("linear-gradient("+g.ang+"deg, "+g.c1+", "+g.c2+")"):"";
  var b=$("#gradBtn");if(b){b.textContent=g.on?"On":"Off";b.classList.toggle("on",g.on)}
  var a=$("#gang");if(a)a.value=g.ang;var av=$("#gangVal");if(av)av.textContent=g.ang+"°";
- var c1=$("#g1"),c2=$("#g2");if(c1)c1.value=g.c1;if(c2)c2.value=g.c2}
+ var c1=$("#g1"),c2=$("#g2");if(c1)c1.value=g.c1;if(c2)c2.value=g.c2;syncPresetHighlight()}
 $("#gradBtn").addEventListener("click",function(){var g=store.get("vj_grad",{on:false,c1:"#d6537b",c2:"#9b5de5",ang:135});g.on=!g.on;applyGrad(g)});
 [["#g1","c1"],["#g2","c2"]].forEach(function(pair){var el=$(pair[0]);if(el)el.addEventListener("input",function(){var g=store.get("vj_grad",{on:false,c1:"#d6537b",c2:"#9b5de5",ang:135});g[pair[1]]=el.value;applyGrad(g)})});
 $("#gang").addEventListener("input",function(){var g=store.get("vj_grad",{on:false,c1:"#d6537b",c2:"#9b5de5",ang:135});g.ang=+$("#gang").value;applyGrad(g)});
@@ -635,7 +684,7 @@ function applyBg(b){
  if(c2w)c2w.hidden=b.mode!=="gradient";
  if(aw)aw.hidden=b.mode!=="gradient";
  var a=$("#bgang");if(a)a.value=b.ang;var av=$("#bgangVal");if(av)av.textContent=b.ang+"°";
- $$("#bgpre button").forEach(function(x){x.classList.toggle("on",b.mode==="gradient"&&x.dataset.c1.toLowerCase()===String(b.c1).toLowerCase()&&x.dataset.c2.toLowerCase()===String(b.c2).toLowerCase())})}
+ $$("#bgpre button").forEach(function(x){x.classList.toggle("on",b.mode==="gradient"&&x.dataset.c1.toLowerCase()===String(b.c1).toLowerCase()&&x.dataset.c2.toLowerCase()===String(b.c2).toLowerCase())});syncPresetHighlight()}
 (function(){var h="";BGPRE.forEach(function(p){h+='<button type="button" data-c1="'+p[1]+'" data-c2="'+p[2]+'" title="'+p[0]+'" aria-label="'+p[0]+' background" style="background:linear-gradient(135deg,'+p[1]+','+p[2]+')"></button>'});$("#bgpre").innerHTML=h})();
 $("#bgmode").addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var g=store.get("vj_bg",{mode:"theme",c1:"#fff7f9",c2:"#ffd6e7",ang:135});g.mode=b.dataset.m;applyBg(g)});
 [["#bgc1","c1"],["#bgc2","c2"]].forEach(function(pair){var el=$(pair[0]);if(el)el.addEventListener("input",function(){var g=store.get("vj_bg",{mode:"theme",c1:"#fff7f9",c2:"#ffd6e7",ang:135});g[pair[1]]=el.value;if(g.mode==="theme")g.mode="color";applyBg(g)})});
@@ -681,6 +730,11 @@ $("#ootd").addEventListener("click",function(e){
    The log is a plain list of what changed in every version, newest first —
    it lives in the code so it ships with the site and never needs the internet. */
 var UPDATES=[
+{v:"V35",date:"Dec 8, 2026",items:["\U0001f457 16 new fits (#149\u2013164) \u2014 now 157 outfits, 89 thongs, 24 lace. #149 white crop top + distressed denim shorts, #150 beige & white striped off-shoulder midi dress, #151 pink strapless tube top + black lace shorts (looks like Outfit 55 again), #152 navy crop top + gray sweatpants, #153 navy polka-dot midi dress, #154 pink & white striped knit set, #155 black top + light-wash jeans, #156 white crochet cover-up dress, #157 black polka-dot halter top + cream skirt, #158 black sweatshirt + pink sweatpants (front + back photos), #159 red lace halter dress, #160 pink halter mini dress + tiara, #161 black tee + cream shorts, #162 navy halter mini dress, #163 black halter maxi dress with thigh slit + strappy heels (parking lot at sunset), #164 red top + black shorts (same top as Outfit 119). All 17 frames were clean \u2014 no captions, no songs, no dates \u2014 so the new fits are dated ~Dec 8, 2026.","\U0001f4e6 Still GitHub-friendly \u2014 15 sprite sheets, 176 photos, static, no build, deploys to Pages as-is"]},
+ {v:"V34",date:"Dec 8, 2026",items:["🐛 Bug fixes — the header stats bar is a proper row again (a bank style was hijacking it), Share-as-image and the Bank export now download on iOS Safari, the Completionist badge counts all 141 fits, an import with no number gets the next free number instead of #0, and stale poll votes are pruned on boot","✨ UI polish — cards lift on keyboard focus too, responsive title size, toast with a shadow, a “Loading fits…” state, and visible focus rings on photos","📱 Mobile — every tap target is at least 44px on touch screens, the tab bar sticks while you scroll, safe-area insets on the floating buttons, and outfit photos now load lazily as you scroll (faster first paint, less data)","🎨 More customization — 6 one-tap theme presets (Blush, Midnight, Ocean, Sunset, Forest, Pastel), 6 more accent colors, 4 more fonts, Glass and Outline card styles, a Roomy grid, a Grid/List view toggle, two new sorts (Worn again first, Top A–Z), an animations on/off switch, a compact mode, and a Reset customization button","⌨️ Quality of life — keyboard shortcuts (? for the list, f/w/c for favorites/wishlist/clear), jump to any outfit by number, a recently-viewed strip, select-all-shown in bulk mode, search now matches the est. value and #numbers, outfit/song counts on the tabs, export favorites as a file, copy a fit from the lightbox, and a dismissible first-run hint","📦 Still GitHub-friendly — 29 files, static, no build, deploys to Pages as-is"]},
+{v:"V33",date:"Dec 8, 2026",items:["👗 24 new fits — #118 pink & white striped mini dress, #119 red top mirror selfie, #121 NY sweatshirt (Outfit 51 again), #123 white loungewear set, #124 brown crop top, #125/#126 black knot top + denim shorts, #127 red ribbed mini dress, #129 dark green crop top + striped shorts, #130 navy crop top, #131 black crop top + floral pants, #133 SENIOR 2026 hoodie, #134 pinstripe set, #135 black bodysuit (Outfits 94/108 again), #136 camo jacket + floral pants, #137 striped knit set, #138 cream tie-front top + blue skirt, #139 burgundy dress (Outfit 81 again), #140 dark green set, #143 pink striped loungewear, #144 navy crop top + white sweatpants, #145 satin pajamas, #146 cable-knit sweater + plaid skirt, #147 black lace bikini — plus new photos for #24 and #66","🎵 Songs: Post to Be — Omarion feat. Chris Brown & Jhené Aiko, Cognac Queen — Megan Thee Stallion, It's A Wrap — Mariah Carey, Rocketeer — Far East Movement, She Da Shit — Joe Moses, Watch Me (Whip/Nae Nae) — Silento, Super Freaky Girl — Nicki Minaj, Bad As The Rest — Jessie Murph, No Flex Zone — Rae Sremmurd, Bow Bow Bow, Which One — JYT, Voices — Big Boogie, Pop Out — Big Boogie, DOD — JT (#66)","🚫 Blocked photos (play button / popup couldn't be removed cleanly, numbers reserved): #120 yellow ruched dress, #122 gingham dress, #128 black romper, #132 pinstripe set (night out), #142 pink hoodie set, #148 buffalo-plaid pants. IMG_4374 skipped as a duplicate of #83."]},
+{v:"V32",date:"Dec 8, 2026",items:["👗 4 new fits — #114 burgundy keyhole bodycon dress, #115 pink floral bikini poolside, #116 white crop + dark navy pants, #117 red off-shoulder bodycon dress — plus a new second photo for #112","🎵 Songs: Mistletoe — Justin Bieber, BTTMFRN (CMONNN) — So Supa, Careless Whisper — George Michael"]},
+{v:"V31",date:"Dec 8, 2026",items:["👗 2 new fits — #112 white tie-front crop + dark navy pants (1 photo), #113 black bodycon maxi dress","🎵 Songs: Won't Bite — Doja Cat feat. Smino, P.I.M.P. — 50 Cent"]},
 {v:"V30",date:"Nov 29, 2026",items:["🐛 The big bug-fix update — every bug found and fixed, plus mobile QoLs (see the full list below)","▶ Only one song preview plays at a time now, and a search that finishes after you moved on no longer pops a player back in","📑 The tab you were on (Outfits, Songs, Bank, Insights or Update Log) comes back on reload; 🏦 importing a bank file asks first instead of wiping your Bank, and an empty import can't wipe it","🖼️ Fits with no photo show “No photo” instead of a broken image — in cards, the lightbox, Mix & Match, the poll and the lookbook; 🗑️ deleting an added outfit now removes it from favorites, wishlist, notes, worn counts, cover and poll too","📱 Mobile QoLs: dense grid is 2 columns on phones, bigger thumbnails, the lightbox and compare sit above the Customize button, prev/next buttons centered, search keyboards show a Search key, back-to-top appears sooner on phones"]},
 {v:"V29",date:"Nov 29, 2026",items:["🔍 UI size adjuster — a slider in the 🎨 Customize panel scales the whole interface from 80% to 130% (cards, text, buttons, everything), saved per browser so it sticks; ↺ Reset puts it back to 100%"]},
 {v:"V28",date:"Nov 29, 2026",items:["📱 Mobile-friendly — the card's 9 buttons now wrap instead of getting clipped, the grid fits narrow phones, tabs swipe in one row, search goes full width, the title clears the corner stickers, and inputs are 16px so iOS stops zooming on focus","Bigger tap targets on touch screens (40px buttons), the Outfit of the Day photo goes full width, compare and list view stack to one column, and the back-to-top button sits above the Customize button instead of hiding behind it"]},
@@ -712,7 +766,7 @@ var UPDATES=[
 {v:"V2",date:"Nov 27, 2026",items:["The original 61-outfit log — top, bottoms, shoes, socks, value, vibe, weather and songs"]}];
 function renderLog(){
  var el=$("#updatelog");if(!el)return;
- el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V30</b> — '+O.length+' outfits and counting.</p>'+
+ el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V35</b> — '+O.length+' outfits and counting.</p>'+
  UPDATES.map(function(u,i){return '<div class="logv"><h3>'+u.v+(i===0?'<span class="latest">Latest</span>':"")+'</h3><div class="vdate">'+u.date+'</div><ul>'+u.items.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"}).join("")+"</div>"}
 function renderInsights(){
  var el=$("#insights");if(!el)return;
@@ -780,6 +834,61 @@ var alist=$("#added-list");if(alist)alist.addEventListener("click",function(ev){
  if(!confirm("Delete Outfit "+n+"? This removes the outfit you added in this browser."))return;
  store.set("vj_added",getAdded().filter(function(x){return String(x.n)!==String(n)}));purgeFit(+n);location.reload()});
 renderAddedList();
+/* ---------- V34: quality of life ---------- */
+/* Shortcuts help overlay. */
+function toggleShortcuts(show){
+ var el=$("#shortcuts");if(!el)return;
+ el.hidden=show===undefined?!el.hidden:!show}
+$("#shortbtn").addEventListener("click",function(){toggleShortcuts()});
+$("#shortcuts").addEventListener("click",function(e){if(e.target.matches(".x")||e.target.id==="shortcuts")toggleShortcuts(false)});
+/* Recently viewed — the last 8 fits you opened, saved per browser. */
+var RECENT=store.get("vj_recent",[]);
+function renderRecent(){
+ var el=$("#recent");if(!el)return;
+ var list=RECENT.map(function(n){return BY[n]}).filter(Boolean);
+ if(!list.length){el.hidden=true;el.innerHTML="";return}
+ el.hidden=false;
+ el.innerHTML='<span class="note" style="align-self:center;flex:none">Recently viewed:</span>'+list.map(function(o){return '<button class="rchip" data-go="'+o.n+'">'+phOrNone(o.imgs&&o.imgs[0],"",' alt=""')+'<span>Outfit '+o.n+"</span></button>"}).join("")}
+function noteRecent(n){
+ RECENT=[n].concat(RECENT.filter(function(x){return x!==n})).slice(0,8);
+ store.set("vj_recent",RECENT);renderRecent()}
+$("#recent").addEventListener("click",function(e){var b=e.target.closest("[data-go]");if(b)goTo(+b.dataset.go)});
+/* Jump to an outfit by number. */
+function jumpTo(){
+ var n=+($("#jump").value||"");
+ if(!n||!BY[n])return toast(n?"No outfit "+n:"Type an outfit number first");
+ goTo(n)}
+$("#jumpbtn").addEventListener("click",jumpTo);
+$("#jump").addEventListener("keydown",function(e){if(e.key==="Enter")jumpTo()});
+/* Export favorites as a file. */
+$("#expfav").addEventListener("click",function(){
+ var s=O.filter(function(o){return FAV.indexOf(o.n)>-1});
+ if(!s.length)return toast("No favorites yet: tap ☆ on a fit");
+ download("victoria-favorites-"+today()+".json",JSON.stringify(s.map(cleanAdded),null,1),"application/json");
+ toast("Exported "+s.length+" favorites")});
+/* Grid / List view toggle (drives the same density setting as the panel). */
+$("#viewtoggle").addEventListener("click",function(){
+ var d=store.get("vj_density","comfy");applyDensity(d==="list"?"comfy":"list")});
+/* Bulk select: select everything currently shown. */
+$("#selall").addEventListener("click",function(){
+ shownFits().forEach(function(o){if(SEL.indexOf(o.n)<0)SEL.push(o.n)});
+ O.forEach(function(o){if(SEL.indexOf(o.n)>-1)paintCard(o)});
+ selUpdate();toast(SEL.length+" selected")});
+/* Copy the fit open in the lightbox. */
+$("#lbcopy").addEventListener("click",function(){
+ var e=lb.list[lb.k];if(!e)return;
+ copy(fitText(e[0]),"Copied Outfit "+e[0].n)});
+/* First-run hint — dismiss it once and it stays gone. */
+function applyHint(){
+ var el=$("#hint");if(!el)return;
+ el.hidden=store.get("vj_hint",0)===1}
+$("#hintx").addEventListener("click",function(){store.set("vj_hint",1);applyHint()});
+/* Outfit and song counts on the tab buttons. */
+function renderTabCounts(){
+ $$("#tabs button").forEach(function(b){
+  if(b.dataset.t==="o")b.textContent="Outfits ("+O.length+")";
+  else if(b.dataset.t==="s")b.textContent="Songs ("+sgKeys.length+")"})}
+
 /* ---------- boot ---------- */
 O.forEach(function(o){if(!o.bra||!o.panties)console.warn("Outfit "+o.n+" is missing bra/panties",o)});
 $("#count").textContent=O.length+" outfits · "+O.filter(function(o){return (o.panties||"").indexOf("thong")>-1}).length+" thongs · "+O.filter(function(o){return ((o.bra||"")+" "+(o.panties||"")).indexOf("lace")>-1}).length+" lace · "+sgKeys.length+" songs · "+O.reduce(function(a,o){return a+(o.imgs||[]).length},0)+" photos";
@@ -920,7 +1029,7 @@ $("#fontpick").addEventListener("change",function(){applyFont(this.value)});
 /* V21 #18: Card styles — rounded, sharp, big shadows, or minimal. */
 function applyCardStyle(s){
  s=s||store.get("vj_cardstyle","round");store.set("vj_cardstyle",s);
- var g=$("#grid");g.classList.remove("cs-sharp","cs-shadow","cs-minimal");if(s!=="round")g.classList.add("cs-"+s);
+ var g=$("#grid");g.classList.remove("cs-sharp","cs-shadow","cs-minimal","cs-glass","cs-outline");if(s!=="round")g.classList.add("cs-"+s);
  $$("#cardstyle button").forEach(function(b){b.classList.toggle("on",b.dataset.s===s)})}
 $("#cardstyle").addEventListener("click",function(e){var b=e.target.closest("button");if(b)applyCardStyle(b.dataset.s)});
 /* V20 #15: Duplicate detector — groups wearing the same top + bottoms that
@@ -948,7 +1057,7 @@ var ACH=[
  {icon:"✅",name:"Wishlist zero",desc:"Buy everything on your wishlist",ok:function(){return WANT.length===0&&ownCount()>0}},
  {icon:"⭐",name:"Superfan",desc:"Favorite 10 fits",ok:function(){return FAV.length>=10}},
  {icon:"🐷",name:"Saver",desc:"Bank balance $500+",ok:function(){return bal()>=500}},
- {icon:"👑",name:"Completionist",desc:"Own all 111 fits",ok:function(){return ownCount()>=O.length}}];
+ {icon:"👑",name:"Completionist",desc:"Own all "+O.length+" fits",ok:function(){return ownCount()>=O.length}}];
 function achHTML(){
  var un=ACH.filter(function(a){return a.ok()}).length;
  return '<div class="panel" style="margin-top:14px"><h2>🏆 Achievements</h2><p class="note">'+un+' of '+ACH.length+' unlocked.</p><div class="achgrid">'+ACH.map(function(a){var u=a.ok();return '<div class="ach'+(u?" on":"")+'"><span class="achic">'+(u?a.icon:"🔒")+'</span><b>'+a.name+'</b><small>'+a.desc+"</small></div>"}).join("")+"</div></div>"}
@@ -965,14 +1074,15 @@ function shareCard(o){
   if(sl)ctx.drawImage(img,sl.col*620,sl.row*1063,620,1063,0,0,620,827);else ctx.drawImage(img,0,0,620,827);
   ctx.fillStyle="#2a1f24";ctx.font="bold 34px Georgia,serif";ctx.fillText("Outfit "+o.n,24,868);
   ctx.font="20px Georgia,serif";ctx.fillText(o.top.slice(0,44),24,895);
-  cv.toBlob(function(b){if(!b)return toast("Couldn’t make the image");var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="victoria-outfit-"+o.n+".png";a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000);toast("Shared Outfit "+o.n+" as an image")},"image/png")};
+  cv.toBlob(function(b){if(!b)return toast("Couldn’t make the image");var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="victoria-outfit-"+o.n+".png";document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1000);toast("Shared Outfit "+o.n+" as an image")},"image/png")};
  img.onerror=function(){toast("Couldn’t load the photo to share it")};
  img.src=sl?sl.sheet:src}
 /* V19 #12: Grid density — comfortable, compact, or a list, saved per browser. */
 function applyDensity(d){
  d=d||store.get("vj_density","comfy");store.set("vj_density",d);
- var g=$("#grid");g.classList.remove("dense","list");if(d==="compact")g.classList.add("dense");else if(d==="list")g.classList.add("list");
- $$("#density button").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)})}
+ var g=$("#grid");g.classList.remove("dense","list","roomy");if(d==="compact")g.classList.add("dense");else if(d==="list")g.classList.add("list");else if(d==="roomy")g.classList.add("roomy");
+ $$("#density button").forEach(function(b){b.classList.toggle("on",b.dataset.d===d)});
+ var vt=$("#viewtoggle");if(vt)vt.textContent=d==="list"?"▦ Grid view":"☰ List view"}
 $("#density").addEventListener("click",function(e){var b=e.target.closest("button");if(b)applyDensity(b.dataset.d)});
 /* V29: UI size adjuster — scales the whole interface, saved per browser. */
 function applyUiScale(p){
@@ -984,6 +1094,24 @@ function applyUiScale(p){
  if(s)s.value=p; if(v)v.textContent=p+"%"}
 $("#uiscale").addEventListener("input",function(e){applyUiScale(e.target.value)});
 $("#uiscaleReset").addEventListener("click",function(){applyUiScale(100)});
+/* V34: animations on/off and compact mode, saved per browser, plus a reset
+   for every appearance setting. Favorites, wishlist, Bank and backup are
+   never touched by the reset — it only clears the look-and-feel keys. */
+function applyAnim(on){
+ on=on==null?store.get("vj_anim",true):on;store.set("vj_anim",on);
+ document.body.classList.toggle("noanim",!on);
+ var b=$("#animBtn");if(b){b.textContent=on?"On":"Off";b.classList.toggle("on",on)}}
+$("#animBtn").addEventListener("click",function(){applyAnim(!store.get("vj_anim",true))});
+function applyCompact(on){
+ on=on==null?store.get("vj_compact",false):on;store.set("vj_compact",on);
+ document.body.classList.toggle("compact",on);
+ var b=$("#compactBtn");if(b){b.textContent=on?"On":"Off";b.classList.toggle("on",on)}}
+$("#compactBtn").addEventListener("click",function(){applyCompact(!store.get("vj_compact",false))});
+$("#custreset").addEventListener("click",function(){
+ if(!confirm("Reset all appearance settings (theme, colors, background, font, cards, grid, size) to the defaults? Your outfits, favorites, wishlist and Bank stay as they are."))return;
+ ["vj_accent","vj_sticker","vj_grad","vj_bg","vj_density","vj_font","vj_cardstyle","vj_uiscale","vj_theme","vj_themepreset","vj_anim","vj_compact"].forEach(function(k){store.remove(k)});
+ applyTheme();applyAccent();applySticker();applyGrad();applyBg();applyDensity();applyFont();applyCardStyle();applyUiScale();applyAnim();applyCompact();syncPresetHighlight();
+ toast("Customization reset to defaults")});
 /* V18 #9: On this day — fits posted on today's month and day, any year. */
 function renderOTD(){
  var el=$("#otd");if(!el)return;
@@ -1026,8 +1154,9 @@ function purgeFit(n){
  Object.keys(WORN).forEach(function(k){if(!BY[+k]){delete WORN[k];ch=true}});
  if(COVER!=null&&!BY[COVER]){COVER=null;ch=true}
  if(POLL&&POLL.voted!=null&&!BY[POLL.voted]){POLL.voted=null;ch=true}
+ if(POLL&&POLL.votes){Object.keys(POLL.votes).forEach(function(k){if(!BY[+k]){delete POLL.votes[k];ch=true}})}
  if(ch){store.set("vj_fav",FAV);store.set("vj_want",WANT);store.set("vj_notes",NOTES);store.set("vj_worn",WORN);store.set("vj_cover",COVER);store.set("vj_poll",POLL);renderStats()}})();
-$("#bdate").value=today();fillCats();fillExpCats();applyTheme();applyAccent();applySticker();applyGrad();applyBg();applyDensity();applyFont();applyCardStyle();applyCover();applyUiScale();applyCust();dripState();checkDrip();setInterval(checkDrip,60000);apply();renderSongs();renderBank();renderVibes();renderOOTD();renderOTD();renderInsights();renderLog();
+$("#bdate").value=today();fillCats();fillExpCats();applyTheme();applyAccent();applySticker();applyGrad();applyBg();applyDensity();applyFont();applyCardStyle();applyCover();applyUiScale();applyAnim();applyCompact();applyCust();applyHint();dripState();checkDrip();setInterval(checkDrip,60000);apply();watchPhotos();renderSongs();renderBank();renderVibes();renderOOTD();renderOTD();renderInsights();renderLog();renderRecent();renderTabCounts();
 var t0=store.get("vj_tab","o");tab(["o","s","b","i","l"].indexOf(t0)>-1?t0:"o");
 hashGo();
 })();
