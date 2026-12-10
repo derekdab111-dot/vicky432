@@ -49,16 +49,26 @@ function bal(){return r2(BK.tx.reduce(function(a,t){return a+(t.type==="dep"?t.a
 function owned(n){return BK.tx.find(function(t){return t.fit===n})}
 
 /* ---------- fit text ---------- */
+/* V40: the stored bra/panties strings keep "(guessed, not visible)" so
+   check-data still passes, but it is stripped from everything the user
+   sees or copies. */
+function stripGuess(s){return String(s||"").replace(" (guessed, not visible)","")}
 function fitText(o){
  var l=["Outfit "+o.n+" — "+o.date+" ("+o.day+")"];
  if(o.cap)l.push("caption: "+o.cap);
- l.push("top: "+o.top,"bottoms: "+o.bottoms,"shoes: "+o.shoes,"socks: "+o.socks);
- if(o.bra)l.push("bra: "+o.bra);
- if(o.panties)l.push("panties: "+o.panties);
+ l.push("top: "+o.top,"bottoms: "+o.bottoms,"shoes: "+o.shoes,"socks: "+o.socks,"hair: "+(o.hair||"Hair not visible in photo"));
+ if(o.bra)l.push("bra: "+stripGuess(o.bra));
+ if(o.panties)l.push("panties: "+stripGuess(o.panties));
  if(o.acc&&o.acc!=="None visible")l.push("extras: "+o.acc);
  l.push("est. value: "+o.value,"vibe: "+o.vibe,"weather: "+o.weather);
  if(o.songs.length)l.push("songs: "+o.songs.map(sgText).join("; "));
  if(o.covers.length)l.push("cover art: "+o.covers.join("; "));
+ return l.join("\n")}
+/* V40: Copy look — fit + hair + accessories only. No vibe, weather, songs,
+   value, bra/panties, caption or covers. */
+function lookText(o){
+ var l=["Outfit "+o.n,"hair: "+(o.hair||"Hair not visible in photo"),"top: "+o.top,"bottoms: "+o.bottoms,"shoes: "+o.shoes,"socks: "+o.socks];
+ if(o.acc&&o.acc!=="None visible")l.push("accessories: "+o.acc);
  return l.join("\n")}
 
 /* ---------- cards ---------- */
@@ -109,9 +119,9 @@ function card(o){
  var e=document.createElement("article");e.className="card"+(o._added?" added":"");e.id="o"+o.n;
  var sTxt=o.songs.map(sgText).concat(o.covers).join(" · ");
  e.dataset.q=[o.top,o.bottoms,o.shoes,o.socks,o.bra||"",o.panties||"",o.vibe,o.weather,o.day,o.date,o.value,o.acc,o.cap,sTxt,"outfit "+o.n].join(" ").toLowerCase();
- var rows=[["top",o.top],["bottoms",o.bottoms],["shoes",o.shoes,o.sug],["socks",o.socks,o.ssug],["vibe",o.vibe],["weather",o.weather],["day",o.day]];
- if(o.bra)rows.splice(4,0,["bra",o.bra,o.bsug]);
- if(o.panties)rows.splice(o.bra?5:4,0,["panties",o.panties,o.psug]);
+ var rows=[["top",o.top],["bottoms",o.bottoms],["shoes",o.shoes,o.sug],["socks",o.socks,o.ssug],["hair",o.hair||"Hair not visible in photo"],["vibe",o.vibe],["weather",o.weather],["day",o.day]];
+ if(o.bra)rows.splice(5,0,["bra",stripGuess(o.bra),o.bsug]);
+ if(o.panties)rows.splice(o.bra?6:5,0,["panties",stripGuess(o.panties),o.psug]);
  if(o.acc&&o.acc!=="None visible")rows.push(["extras",o.acc]);
  if(sTxt)rows.push(["sound",o.songs.map(sgText).concat(o.covers.map(function(c){return c+" (cover art)"})).join(" · ")]);
  var imgs=o.imgs||[];
@@ -120,7 +130,7 @@ function card(o){
  e.innerHTML='<div class="fit">'+(imgs.length?imgHTML(imgs[0],"m",' data-i="0" tabindex="0" aria-label="Outfit '+o.n+' — '+esc(o.vibe||'')+'" loading="lazy" decoding="async"',true):'<div class="m noimg">No photo</div>')+'<button class="ov lnk" title="Copy link to this fit" aria-label="Copy link">🔗</button><button class="ov star" title="Favorite" aria-label="Favorite">☆</button><button class="ov sel" title="Select" aria-label="Select">☐</button><button class="ov cov" title="Set as cover photo" aria-label="Set as cover photo">🖼️</button></div>'+th+
  '<div class="in"><div class="top"><b>Outfit '+o.n+'</b>'+(o._added?'<span class="addedtag">Added by you</span>':'')+'<span>'+esc(o.date)+' · '+esc(o.day)+'</span></div><div class="cap">'+(o.cap?esc(o.cap):"no caption")+'</div><div class="fnote" hidden></div><dl>'+
  rows.map(function(r){return "<dt>"+r[0]+":</dt><dd"+(r[2]?' class="sug"':"")+">"+esc(r[1])+"</dd>"}).join("")+
- '</dl>'+rep+'<div class="row"><span class="val" title="Tap to copy">est. value '+esc(o.value)+'</span><span class="worn" hidden></span><div class="btns"><button class="cp buy"></button><button class="cp want">💭 Want</button><button class="cp similar">🔍 Similar</button><a class="cp shop" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q='+encodeURIComponent(o.top+" "+o.bottoms)+'">🛍️ Shop</a><button class="cp cmp">⚖️ Compare</button><button class="cp share">📸 Share</button><button class="cp note">📝 Note</button><button class="cp wornbtn">👗 Wore it</button><button class="cp copyfit">Copy fit</button>'+(o._added?'<button class="cp deladded">Delete</button>':"")+'</div></div></div>';
+ '</dl>'+rep+'<div class="row"><span class="val" title="Tap to copy">est. value '+esc(o.value)+'</span><span class="worn" hidden></span><div class="btns"><button class="cp buy"></button><button class="cp want">💭 Want</button><button class="cp similar">🔍 Similar</button><a class="cp shop" target="_blank" rel="noopener" href="https://www.google.com/search?tbm=shop&q='+encodeURIComponent(o.top+" "+o.bottoms)+'">🛍️ Shop</a><button class="cp cmp">⚖️ Compare</button><button class="cp share">📸 Share</button><button class="cp note">📝 Note</button><button class="cp wornbtn">👗 Wore it</button><button class="cp copyfit">Copy all</button><button class="cp copylook">📋 Copy look</button>'+(o._added?'<button class="cp deladded">Delete</button>':"")+'</div></div></div>';
  return e}
 O.forEach(function(o){CARDS[o.n]=card(o)});
 function paintCard(o){
@@ -977,7 +987,7 @@ function importAddedList(list){
   var n=+c.n||0;
   if(!n)n=next++;
   else if(have[n]){var ex=BY[n]||added.filter(function(x){return +x.n===n})[0];if(ex&&String(ex.top)===String(c.top)&&String(ex.bottoms)===String(c.bottoms))return skip++;n=next++}
-  var o={n:n,date:String(c.date||""),day:String(c.day||""),iso:String(c.iso),cap:String(c.cap||""),top:String(c.top),bottoms:String(c.bottoms),shoes:String(c.shoes||"White Air Force 1s (styled, not visible)"),sug:1,socks:String(c.socks||"White ankle socks (styled, not visible)"),ssug:1,bra:String(c.bra||""),bsug:1,panties:String(c.panties||""),psug:1,acc:String(c.acc||"None visible"),value:String(c.value||"$40–70"),vibe:String(c.vibe||""),weather:String(c.weather||""),imgs:Array.isArray(c.imgs)?c.imgs.filter(function(x){return x}):[],songs:Array.isArray(c.songs)?c.songs:[],covers:Array.isArray(c.covers)?c.covers:[],rep:Array.isArray(c.rep)?c.rep:[]};
+  var o={n:n,date:String(c.date||""),day:String(c.day||""),iso:String(c.iso),cap:String(c.cap||""),top:String(c.top),bottoms:String(c.bottoms),shoes:String(c.shoes||"White Air Force 1s (styled, not visible)"),sug:1,socks:String(c.socks||"White ankle socks (styled, not visible)"),ssug:1,hair:String(c.hair||""),bra:String(c.bra||""),bsug:1,panties:String(c.panties||""),psug:1,acc:String(c.acc||"None visible"),value:String(c.value||"$40–70"),vibe:String(c.vibe||""),weather:String(c.weather||""),imgs:Array.isArray(c.imgs)?c.imgs.filter(function(x){return x}):[],songs:Array.isArray(c.songs)?c.songs:[],covers:Array.isArray(c.covers)?c.covers:[],rep:Array.isArray(c.rep)?c.rep:[]};
   if(!o.bra||!o.panties)return skip++;
   added.push(o);have[n]=1;imp++});
  if(imp)store.set("vj_added",added);
@@ -990,7 +1000,7 @@ var ofile=$("#ofile");if(ofile)ofile.onchange=function(){var f=this.files[0];if(
   toast("Imported "+res.imp+" added outfit"+(res.imp>1?"s":"")+(res.skip?" ("+res.skip+" skipped)":"")+" — reloading");setTimeout(function(){location.reload()},700)}catch(e){toast("That file isn’t an outfits export")}};
  r.readAsText(f);this.value=""};
 /* V8: backup / restore everything. V7's import only brought back added outfits — favorites (vj_fav) and the Bank (vj_bank) were still stuck in the old browser, and the Bank's own export was a second, separate file. One backup file now holds all three, with internal fields (_v, _added) stripped, so a fresh browser comes back exactly as it was. Restore reuses importAddedList for outfits, keeps only favorites that exist after the merge, and replaces the Bank only with a valid one (asking first if that would wipe a Bank that already has transactions; an empty backup Bank never wipes the current one). */
-function cleanAdded(o){var c={};["n","date","day","iso","cap","top","bottoms","shoes","sug","socks","ssug","bra","bsug","panties","psug","acc","value","vibe","weather","imgs","songs","covers","rep"].forEach(function(k){if(o[k]!==undefined)c[k]=o[k]});return c}
+function cleanAdded(o){var c={};["n","date","day","iso","cap","top","bottoms","shoes","sug","socks","ssug","hair","bra","bsug","panties","psug","acc","value","vibe","weather","imgs","songs","covers","rep"].forEach(function(k){if(o[k]!==undefined)c[k]=o[k]});return c}
 function cleanBank(b){if(!b||!Array.isArray(b.tx))return null;return{tx:b.tx.filter(function(t){return t&&(t.type==="dep"||t.type==="wd")&&+t.amt>0}).map(function(t){return{id:t.id||Date.now()+Math.random(),date:String(t.date||today()),type:t.type,amt:r2(+t.amt),cat:String(t.cat||"Other"),note:String(t.note||""),exp:t.exp?1:undefined,fit:t.fit?+t.fit:undefined,est:t.est?r2(+t.est):undefined}}),goal:{name:String((b.goal||{}).name||""),amt:+((b.goal||{}).amt)||0}}}
 var bkupBtn=$("#bkup");if(bkupBtn)bkupBtn.onclick=function(){var b={app:"victoria-jaimes-outfits",version:12,exported:today(),added:getAdded().map(cleanAdded),favorites:FAV.slice(),want:WANT.slice(),notes:NOTES,worn:WORN,bank:cleanBank(BK)};download("victoria-backup-"+today()+".json",JSON.stringify(b,null,1),"application/json");toast("Backed up "+b.added.length+" added outfit"+(b.added.length===1?"":"s")+", "+b.favorites.length+" favorite"+(b.favorites.length===1?"":"s")+", "+b.want.length+" wanted, "+Object.keys(NOTES).length+" notes, "+Object.keys(WORN).length+" worn counts, Bank "+m2(bal()))};
 var brstBtn=$("#brst");if(brstBtn)brstBtn.onclick=function(){$("#bkfile").click()};
@@ -1011,7 +1021,7 @@ var bkfile=$("#bkfile");if(bkfile)bkfile.onchange=function(){var f=this.files[0]
   if(!parts.length){toast("Nothing to restore — that backup is empty");return}
   toast("Restored "+parts.join(", ")+" — reloading");setTimeout(function(){location.reload()},700)}catch(e){toast("That file isn’t a backup")}};
  r.readAsText(f);this.value=""};
-var uwBtn=$("#uw");if(uwBtn)uwBtn.onclick=function(){var s=shownFits();if(!s.length)return toast("No fits shown");copy(s.map(function(o){return "Outfit "+o.n+": bra: "+(o.bra||"—")+"; panties: "+(o.panties||"—")}).join("\n"),"Copied underwear for "+s.length+" fits")};
+var uwBtn=$("#uw");if(uwBtn)uwBtn.onclick=function(){var s=shownFits();if(!s.length)return toast("No fits shown");copy(s.map(function(o){return "Outfit "+o.n+": bra: "+stripGuess(o.bra||"—")+"; panties: "+stripGuess(o.panties||"—")}).join("\n"),"Copied underwear for "+s.length+" fits")};
 
 function renderStats(){
  var el=$("#stats");if(!el)return;
@@ -1051,7 +1061,7 @@ function buyFit(o){
 
 /* ---------- lightbox ---------- */
 var lb={list:[],k:0};
-function lbShow(){if(!lb.list.length)return;var e=lb.list[lb.k];if(!e||!e[0].imgs||!e[0].imgs[e[1]])return;setPhoto($("#lbimg"),e[0].imgs[e[1]]);$("#lbimg").setAttribute("aria-label","Outfit "+e[0].n+" — photo "+(e[1]+1)+" of "+e[0].imgs.length);$("#lbc").textContent="Outfit "+e[0].n+" · photo "+(e[1]+1)+"/"+e[0].imgs.length+"   ("+(lb.k+1)+" of "+lb.list.length+")"}
+function lbShow(){if(!lb.list.length)return;var e=lb.list[lb.k];if(!e||!e[0].imgs||!e[0].imgs[e[1]])return;setPhoto($("#lbimg"),e[0].imgs[e[1]]);$("#lbimg").setAttribute("aria-label","Outfit "+e[0].n+" — photo "+(e[1]+1)+" of "+e[0].imgs.length);$("#lbc").textContent="Outfit "+e[0].n+" · photo "+(e[1]+1)+"/"+e[0].imgs.length+"   ("+(lb.k+1)+" of "+lb.list.length+") — Hair: "+(e[0].hair||"Hair not visible in photo")}
 function openLB(o,i){
  if(!o||!o.imgs||!o.imgs.length)return toast("No photo on this fit");
  noteRecent(o.n);
@@ -1102,6 +1112,7 @@ grid.addEventListener("click",function(ev){
  else if(t.matches(".ths .ph")){var m=c.querySelector(".m");if(!m||!o.imgs)return;setPhoto(m,o.imgs[+t.dataset.i]);m.dataset.i=t.dataset.i;$$(".ths .ph",c).forEach(function(x){x.classList.toggle("on",x===t)})}
  else if(t.matches(".deladded")){if(confirm("Delete Outfit "+o.n+"? This removes the outfit you added in this browser.")){var _a=[];try{_a=JSON.parse(localStorage.getItem("vj_added")||"[]")}catch(e){_a=[]}store.set("vj_added",_a.filter(function(x){return x.n!==o.n}));purgeFit(o.n);location.reload()}}
  else if(t.matches(".copyfit"))copy(fitText(o));
+ else if(t.matches(".copylook"))copy(lookText(o),"Copied look for Outfit "+o.n);
  else if(t.matches(".star"))toggleFav(o.n);
  else if(t.matches(".want"))toggleWant(o.n);
  else if(t.matches(".similar"))similarFit(o);
@@ -1429,6 +1440,7 @@ $("#ootd").addEventListener("click",function(e){
    The log is a plain list of what changed in every version, newest first —
    it lives in the code so it ships with the site and never needs the internet. */
 var UPDATES=[
+{v:"V40",date:"Dec 10, 2026",items:["💇 Hair is in the fit now — every outfit has a hair description read from its photo, shown on the card and in the lightbox, and included when you copy the fit.","🧹 \"(guessed, not visible)\" no longer shows on cards or in copied text — bra and panties still say guessed in the data, just without the not-visible note.","📋 New Copy look button — copies only the outfit number, hair, top, bottoms, shoes, socks and accessories, without vibe, weather, songs, value or underwear. The old button is now Copy all and still copies everything."]},
 {v:"V39",date:"Dec 8, 2026",items:["💰 Casino wins now show the total returned — a win says '$10.00 back on your $5.00 bet (2:1)' instead of just the profit, so the 2:1 payout is obvious. No payout amounts changed: a normal win still pays 2:1, blackjack 2.5×, three diamonds 50×, Lucky 7 5×.","📋 Payout legend in the Casino hub — every game tab lists its payouts, rendered from the same payout tables the games use, so the legend can never drift from the real payouts."]},
 {v:"V38",date:"Dec 8, 2026",items:["🎰 New Casino hub (Menu → 🎰 Casino) — Blackjack moved in as a tab, joined by Slots, Coin Flip and Dice. One Bank/Practice toggle switches all four games, and the hub header always shows your Bank balance and your practice chips.","🎰 Slots — 3 reels (👗 👠 💄 🍒 ⭐ 💎) with a staggered stop. Three of a kind pays 💎 50×, ⭐ 25×, 👗 15×, 👠 10×, 💄 8×, 🍒 5×; two matching on the first two reels pays 2×.","🪙 Coin Flip — call Heads or Tails, win pays 2×. 🎲 Dice — Over 7 / Under 7 pays 1:1 (a 7 loses), Lucky 7 pays 4:1. Every game has $5/$10/$25/$50/All-in quick chips, a Rebet button and remembers its last bet.","💰 One shared practice pot — the old blackjack fun chips (vj_bj_chips) migrate into the new shared balance (vj_casino_chips, 100 to start) exactly once. Practice mode never touches the Bank; Bank mode is the default when the Bank has money.","🎁 Daily bonus (Bank tab) — claim once a day: $10 on day 1, +$1 for each consecutive day, capped at $25. Miss a day and the streak resets to 1.","🃏 Blackjack improvements — Insurance when the dealer shows an Ace (half the bet, pays 2:1 if the dealer has blackjack), Surrender before your first hit (half the bet back), dealer peek (a dealer blackjack ends the hand right after the deal), keyboard shortcuts H/S/D/R, a Rebet button, a last-10-hands history, a cards-left-in-shoe counter, and the bet input remembers your last bet. Results now say it plainly — “Dealer busts — you win $10”, “Push — bet returned”.","🐛 Bug fixes — practice chips are one shared balance (the old per-game reset is gone), the mode toggle is blocked while any casino game is running (not just a blackjack hand), the bet quick-chips can’t be tapped mid-hand, a saved hand from V37 still restores with its insurance state, and the casino overlays stay out of printouts."]},
 {v:"V37",date:"Dec 8, 2026",items:["New: 🃏 Blackjack — play 21 against the dealer from the Menu. Standard rules, no insurance, no split; blackjack pays 3:2, a normal win 1:1, a push returns the bet. Hit, Stand, or Double down (double the bet, one more card, then stand). The dealer stands on all 17s, including soft 17.","Bets come from your Bank balance — a withdrawal when the hand is dealt, winnings deposited on a win, the bet returned on a push. If the Bank is empty, the game offers Practice mode with 100 fun chips, clearly labelled and stored separately, never touching the Bank, with a reset button when they run out.","Your current hand and stats (hands played/won/lost/pushed, blackjacks, biggest win, win streak) are saved, so closing the game keeps the hand. Esc closes it.","New: the toolbar action buttons are now one ☰ Menu dropdown — Random fit, Spin, Blackjack, lookbook, slideshow, backup, export and the rest all live there, so the Outfits tab is three rows shorter. The tabs, search, sort, Go-to-# and filter chips are unchanged. The menu closes on Esc or an outside click and supports arrow-key navigation."]},
@@ -1469,7 +1481,7 @@ var UPDATES=[
 {v:"V2",date:"Nov 27, 2026",items:["The original 61-outfit log — top, bottoms, shoes, socks, value, vibe, weather and songs"]}];
 function renderLog(){
  var el=$("#updatelog");if(!el)return;
- el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V39</b> — '+O.length+' outfits and counting.</p>'+
+ el.innerHTML='<div class="panel"><h2>📋 Update log</h2><p class="note">Everything that\u2019s changed, newest first. You\u2019re on <b>V40</b> — '+O.length+' outfits and counting.</p>'+
  UPDATES.map(function(u,i){return '<div class="logv"><h3>'+u.v+(i===0?'<span class="latest">Latest</span>':"")+'</h3><div class="vdate">'+u.date+'</div><ul>'+u.items.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ul></div>"}).join("")+"</div>"}
 function renderInsights(){
  var el=$("#insights");if(!el)return;
@@ -1502,20 +1514,20 @@ topBtn.onclick=function(){window.scrollTo({top:0,behavior:"smooth"})};
 /* ---------- add an outfit (builds JSON to paste into outfits.json / data.js) ---------- */
 function suggestUnd(top,bottoms,vibe){
  var t=(top||"").toLowerCase(),b=(bottoms||"").toLowerCase(),v=(vibe||"").toLowerCase();
- var bra="White seamless t-shirt bra, 34C (guessed, not visible)",panties="White cotton bikini briefs (guessed, not visible)";
- if(/off-shoulder|strapless|tube|halter|bandeau/.test(t))bra="Nude strapless bra, 34C (guessed, not visible)";
- else if(/sports|workout|gym|nike|athletic/.test(t+" "+b+" "+v))bra="Black sports bra, 34C (guessed, not visible)";
- else if(/pajama|lounge|sweat|hoodie|fleece/.test(t+" "+b))bra="Gray wireless bralette, 34C (guessed, not visible)";
- else if(/date|dinner|lace|going out/.test(v+" "+t))bra="Black lace balconette bra, 34C (guessed, not visible)";
- if(/mini|legging|tight|fitted|bodycon|shorts/.test(b))panties="Black seamless thong (guessed, not visible)";
- else if(/date|dinner|lace/.test(v+" "+t))panties="Black lace thong (guessed, not visible)";
+ var bra="White seamless t-shirt bra, 34C (guessed)",panties="White cotton bikini briefs (guessed)";
+ if(/off-shoulder|strapless|tube|halter|bandeau/.test(t))bra="Nude strapless bra, 34C (guessed)";
+ else if(/sports|workout|gym|nike|athletic/.test(t+" "+b+" "+v))bra="Black sports bra, 34C (guessed)";
+ else if(/pajama|lounge|sweat|hoodie|fleece/.test(t+" "+b))bra="Gray wireless bralette, 34C (guessed)";
+ else if(/date|dinner|lace|going out/.test(v+" "+t))bra="Black lace balconette bra, 34C (guessed)";
+ if(/mini|legging|tight|fitted|bodycon|shorts/.test(b))panties="Black seamless thong (guessed)";
+ else if(/date|dinner|lace/.test(v+" "+t))panties="Black lace thong (guessed)";
  return{bra:bra,panties:panties}}
 function buildAddJSON(){
  var d=$("#a-date").value,dt=d?new Date(d+"T12:00:00"):null;
  var n=Math.max.apply(null,O.map(function(o){return o.n}))+1;
- return{n:n,date:dt?dt.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"",day:dt?dt.toLocaleDateString("en-US",{weekday:"long"}):"",iso:d||"",cap:$("#a-cap").value.trim(),top:$("#a-top").value.trim(),bottoms:$("#a-bottoms").value.trim(),shoes:$("#a-shoes").value.trim()||"White Air Force 1s (styled, not visible)",sug:1,socks:$("#a-socks").value.trim()||"White ankle socks (styled, not visible)",ssug:1,bra:$("#a-bra").value.trim(),bsug:1,panties:$("#a-panties").value.trim(),psug:1,acc:$("#a-acc").value.trim()||"None visible",value:(function(v){return /\$\d/.test(v)?v:"$40–70"})($("#a-value").value.trim()),vibe:$("#a-vibe").value.trim(),weather:$("#a-weather").value.trim(),imgs:["images/o"+String(n).padStart(2,"0")+"a.jpg"],songs:[],covers:[],rep:[]}}
+ return{n:n,date:dt?dt.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"}):"",day:dt?dt.toLocaleDateString("en-US",{weekday:"long"}):"",iso:d||"",cap:$("#a-cap").value.trim(),top:$("#a-top").value.trim(),bottoms:$("#a-bottoms").value.trim(),shoes:$("#a-shoes").value.trim()||"White Air Force 1s (styled, not visible)",sug:1,socks:$("#a-socks").value.trim()||"White ankle socks (styled, not visible)",ssug:1,hair:$("#a-hair").value.trim(),bra:$("#a-bra").value.trim(),bsug:1,panties:$("#a-panties").value.trim(),psug:1,acc:$("#a-acc").value.trim()||"None visible",value:(function(v){return /\$\d/.test(v)?v:"$40–70"})($("#a-value").value.trim()),vibe:$("#a-vibe").value.trim(),weather:$("#a-weather").value.trim(),imgs:["images/o"+String(n).padStart(2,"0")+"a.jpg"],songs:[],covers:[],rep:[]}}
 var asug=$("#a-suggest");if(asug)asug.onclick=function(){var u=suggestUnd($("#a-top").value,$("#a-bottoms").value,$("#a-vibe").value);$("#a-bra").value=u.bra;$("#a-panties").value=u.panties;toast("Underwear suggested — edit it if you like")};
-var ab=$("#a-build");if(ab)ab.onclick=function(){var o=buildAddJSON();if(!o.top||!o.bottoms||!o.bra||!o.panties||!o.iso)return toast("Fill in date, top, bottoms, bra and panties first");$("#a-out").value=JSON.stringify(o,null,1);toast("Outfit "+o.n+" JSON ready — copy it into outfits.json and data.js")};
+var ab=$("#a-build");if(ab)ab.onclick=function(){var o=buildAddJSON();if(!o.top||!o.bottoms||!o.hair||!o.bra||!o.panties||!o.iso)return toast("Fill in date, top, bottoms, hair, bra and panties first");$("#a-out").value=JSON.stringify(o,null,1);toast("Outfit "+o.n+" JSON ready — copy it into outfits.json and data.js")};
 var ac=$("#a-copy");if(ac)ac.onclick=function(){if(!$("#a-out").value)return toast("Build the JSON first");copy($("#a-out").value,"Copied outfit JSON")};
 var ad=$("#a-dl");if(ad)ad.onclick=function(){if(!$("#a-out").value)return toast("Build the JSON first");download("outfit-"+(Math.max.apply(null,O.map(function(o){return o.n}))+1)+".json",$("#a-out").value,"application/json");toast("Downloaded outfit JSON")};
 /* ---------- save an outfit straight into the site (V6) ---------- */
@@ -1526,7 +1538,7 @@ function renderAddedList(){
  el.innerHTML=a.length?'<b>Your added outfits ('+a.length+')</b> '+a.map(function(o){return '<span class="addeditem">Outfit '+o.n+' &mdash; '+esc(o.top)+' / '+esc(o.bottoms)+' <button class="ghost sm" data-deladded="'+o.n+'">Delete</button></span>'}).join(""):'<span class="note">No outfits added yet in this browser.</span>'}
 var asave=$("#a-save");if(asave)asave.onclick=function(){
  var o=buildAddJSON();
- if(!o.top||!o.bottoms||!o.bra||!o.panties||!o.iso)return toast("Fill in date, top, bottoms, bra and panties first");
+ if(!o.top||!o.bottoms||!o.hair||!o.bra||!o.panties||!o.iso)return toast("Fill in date, top, bottoms, hair, bra and panties first");
  var ph=$("#a-photo")?$("#a-photo").value.trim():"";
  o.imgs=ph?[ph]:[]; /* no photo file yet -> the card shows "No photo" instead of a broken image */
  var a=getAdded();a.push(o);store.set("vj_added",a);
@@ -1581,6 +1593,9 @@ $("#selall").addEventListener("click",function(){
 $("#lbcopy").addEventListener("click",function(){
  var e=lb.list[lb.k];if(!e)return;
  copy(fitText(e[0]),"Copied Outfit "+e[0].n)});
+$("#lblook").addEventListener("click",function(){
+ var e=lb.list[lb.k];if(!e)return;
+ copy(lookText(e[0]),"Copied look for Outfit "+e[0].n)});
 /* First-run hint — dismiss it once and it stays gone. */
 function applyHint(){
  var el=$("#hint");if(!el)return;

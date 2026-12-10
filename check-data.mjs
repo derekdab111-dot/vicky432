@@ -14,7 +14,7 @@ const seen = new Set();
 for (const o of json) {
   if (seen.has(o.n)) errs.push(`duplicate n=${o.n}`);
   seen.add(o.n);
-  for (const f of ["top", "bottoms", "shoes", "socks", "bra", "panties", "value", "vibe", "weather", "date", "iso"]) {
+  for (const f of ["top", "bottoms", "shoes", "socks", "hair", "bra", "panties", "value", "vibe", "weather", "date", "iso"]) {
     if (!o[f]) errs.push(`outfit ${o.n}: missing/empty ${f}`);
   }
   if (o.bra && !o.bra.includes("34C")) errs.push(`outfit ${o.n}: bra should include 34C`);

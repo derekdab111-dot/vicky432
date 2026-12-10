@@ -29,7 +29,8 @@ window.OUTFITS=[
   "bra": "Pink & black plaid bralette, 34C (guessed, not visible)",
   "panties": "Pink & black plaid cotton briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "draftyyy",
@@ -61,7 +62,8 @@ window.OUTFITS=[
   "bra": "Nude seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White cotton thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "Nevaa",
@@ -97,7 +99,8 @@ window.OUTFITS=[
   "bra": "Burgundy lace balconette bra, 34C (guessed, not visible)",
   "panties": "Burgundy lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "pt 3 tdy been a lazy day",
@@ -125,7 +128,8 @@ window.OUTFITS=[
   "bra": "Red wireless bralette, 34C (guessed, not visible)",
   "panties": "Red cotton briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "get in theaaa",
@@ -153,7 +157,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back, low ponytail"
  },
  {
   "cap": "draftyyy",
@@ -185,7 +190,8 @@ window.OUTFITS=[
   "bra": "Blush pink wireless bralette, 34C (guessed, not visible)",
   "panties": "Blush pink cotton briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -218,7 +224,8 @@ window.OUTFITS=[
   "bra": "Red lace push-up bra, 34C (guessed, not visible)",
   "panties": "Red lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "drafty / zip up romper",
@@ -256,7 +263,8 @@ window.OUTFITS=[
   "bra": "Black strapless bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "don’t mind that little lag LOL",
@@ -288,7 +296,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White cotton thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "use my code VIC10 for 10% off @SOCIALLY DIFFERENT",
@@ -320,7 +329,8 @@ window.OUTFITS=[
   "bra": "Blue sports bralette, 34C (guessed, not visible)",
   "panties": "Blue cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down, middle part"
  },
  {
   "cap": "",
@@ -346,7 +356,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Light pink lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down, hand in hair"
  },
  {
   "cap": "",
@@ -379,7 +390,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Pink cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "draftyy",
@@ -416,7 +428,8 @@ window.OUTFITS=[
   "bra": "Gray strapless bralette, 34C (guessed, not visible)",
   "panties": "Gray cotton briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down, middle part"
  },
  {
   "cap": "",
@@ -442,7 +455,8 @@ window.OUTFITS=[
   "bra": "Black lace push-up bra, 34C (guessed, not visible)",
   "panties": "Black lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -474,7 +488,8 @@ window.OUTFITS=[
   "bra": "Black crochet bralette, 34C (guessed, not visible)",
   "panties": "Black bikini-style briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -500,7 +515,8 @@ window.OUTFITS=[
   "bra": "Black lace bralette, 34C (guessed, not visible)",
   "panties": "Blush pink lace bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -528,7 +544,8 @@ window.OUTFITS=[
   "bra": "Gray seamless bralette, 34C (guessed, not visible)",
   "panties": "Gray cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down, middle part"
  },
  {
   "cap": "",
@@ -563,7 +580,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    63
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -595,7 +613,8 @@ window.OUTFITS=[
   "bra": "Teal seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Cream cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "currently in new yorkkkk",
@@ -627,7 +646,8 @@ window.OUTFITS=[
   "bra": "Black strapless bra, 34C (guessed, not visible)",
   "panties": "Black lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "real",
@@ -655,7 +675,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -683,7 +704,8 @@ window.OUTFITS=[
   "bra": "Black sports bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "good night yall",
@@ -718,7 +740,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    102
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -755,7 +778,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    85
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "how that vacay had me feelinnn",
@@ -786,7 +810,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    86
-  ]
+  ],
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "draftsss / oops messed up a bit there",
@@ -825,7 +850,8 @@ window.OUTFITS=[
   "bra": "Black lace balconette bra, 34C (guessed, not visible)",
   "panties": "Black lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down, middle part"
  },
  {
   "cap": "1 week ago",
@@ -851,7 +877,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back in a bun"
  },
  {
   "cap": "",
@@ -877,7 +904,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Black cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -908,7 +936,8 @@ window.OUTFITS=[
   "bra": "Black halter bralette, 34C (guessed, not visible)",
   "panties": "Black lace bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "",
@@ -940,7 +969,8 @@ window.OUTFITS=[
   "bra": "Navy sports bra, 34C (guessed, not visible)",
   "panties": "Navy seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "im the ceo of never properly learning a dance",
@@ -968,7 +998,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    66
-  ]
+  ],
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "Happy Thanksgivinggg!!! fit check!",
@@ -1004,7 +1035,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    65
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "Pot Roast for Thanksgiving dinner! #cooking",
@@ -1030,7 +1062,8 @@ window.OUTFITS=[
   "bra": "White bandeau bralette, 34C (guessed, not visible)",
   "panties": "White cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1062,7 +1095,8 @@ window.OUTFITS=[
   "bra": "White lace balconette bra, 34C (guessed, not visible)",
   "panties": "Black lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1094,7 +1128,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down, hands in hair"
  },
  {
   "cap": "draftyyy",
@@ -1122,7 +1157,8 @@ window.OUTFITS=[
   "bra": "Gray strapless bralette, 34C (guessed, not visible)",
   "panties": "Gray cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1148,7 +1184,8 @@ window.OUTFITS=[
   "bra": "Cream seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Nude cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "",
@@ -1180,7 +1217,8 @@ window.OUTFITS=[
   "bra": "Light pink wireless bralette, 34C (guessed, not visible)",
   "panties": "Light pink cotton briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1212,7 +1250,8 @@ window.OUTFITS=[
   "bra": "Brown seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Brown cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1238,7 +1277,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "drafttt",
@@ -1264,7 +1304,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White cotton thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "",
@@ -1290,7 +1331,8 @@ window.OUTFITS=[
   "bra": "Red lace push-up bra, 34C (guessed, not visible)",
   "panties": "Black lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1319,7 +1361,8 @@ window.OUTFITS=[
   "bra": "Black strapless bra, 34C (guessed, not visible)",
   "panties": "White lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Long wavy dark hair down"
  },
  {
   "cap": "guess where i ammm",
@@ -1351,7 +1394,8 @@ window.OUTFITS=[
   "bra": "Brown wireless bralette, 34C (guessed, not visible)",
   "panties": "Brown cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -1383,7 +1427,8 @@ window.OUTFITS=[
   "bra": "Black Nike sports bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1413,7 +1458,8 @@ window.OUTFITS=[
   "bra": "Burgundy lace balconette bra, 34C (guessed, not visible)",
   "panties": "Burgundy lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "one more draft",
@@ -1449,7 +1495,8 @@ window.OUTFITS=[
   "bra": "Burgundy push-up bra, 34C (guessed, not visible)",
   "panties": "Burgundy lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1485,7 +1532,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back"
  },
  {
   "cap": "Another day, another cooking with Victoria. · make some sopes with meee #mexican #cooking",
@@ -1511,7 +1559,8 @@ window.OUTFITS=[
   "bra": "Navy wireless bralette, 34C (guessed, not visible)",
   "panties": "Navy cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back, face-framing strands"
  },
  {
   "cap": "another drafty",
@@ -1546,7 +1595,8 @@ window.OUTFITS=[
   "bra": "Red wireless bralette, 34C (guessed, not visible)",
   "panties": "Gray cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hands in hair"
  },
  {
   "cap": "",
@@ -1581,7 +1631,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    121
-  ]
+  ],
+  "hair": "Curly dark hair down, hands in hair"
  },
  {
   "cap": "i luvvvv",
@@ -1609,7 +1660,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Nude lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "Today we’re gonna make some quesabirria tacos, · make some birria tacos with meee #mexican #cooking",
@@ -1635,7 +1687,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Red cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "",
@@ -1667,7 +1720,8 @@ window.OUTFITS=[
   "bra": "Brown lace balconette bra, 34C (guessed, not visible)",
   "panties": "Brown lace bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back"
  },
  {
   "cap": "lil fit checkkk",
@@ -1702,7 +1756,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    151
-  ]
+  ],
+  "hair": "Hair slicked back"
  },
  {
   "cap": "",
@@ -1733,7 +1788,8 @@ window.OUTFITS=[
   "bra": "Red wireless bralette, 34C (guessed, not visible)",
   "panties": "Gray cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "drafttt lol",
@@ -1759,7 +1815,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White cotton thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "Babe, what do you wanna eat? You…",
@@ -1791,7 +1848,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Black cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -1824,7 +1882,8 @@ window.OUTFITS=[
   "bra": "Navy seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "I see you taking a pic, then you post it up,",
@@ -1856,7 +1915,8 @@ window.OUTFITS=[
   "bra": "White strapless bralette, 34C (guessed, not visible)",
   "panties": "White cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair up in a bun"
  },
  {
   "cap": "",
@@ -1884,7 +1944,8 @@ window.OUTFITS=[
   "bra": "Navy wireless bralette, 34C (guessed, not visible)",
   "panties": "Gray cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "n": 62,
@@ -1918,7 +1979,8 @@ window.OUTFITS=[
     "k"
    ]
   ],
-  "covers": []
+  "covers": [],
+  "hair": "Long straight dark hair down"
  },
  {
   "n": 63,
@@ -1947,7 +2009,8 @@ window.OUTFITS=[
   "covers": [],
   "rep": [
    18
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "n": 64,
@@ -1979,7 +2042,8 @@ window.OUTFITS=[
     "?"
    ]
   ],
-  "covers": []
+  "covers": [],
+  "hair": "Curly dark hair down, with a leaf crown"
  },
  {
   "n": 65,
@@ -2014,7 +2078,8 @@ window.OUTFITS=[
   "covers": [],
   "rep": [
    32
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "n": 66,
@@ -2050,7 +2115,8 @@ window.OUTFITS=[
   "covers": [],
   "rep": [
    31
-  ]
+  ],
+  "hair": "Curly dark hair down, hands in hair"
  },
  {
   "n": 67,
@@ -2076,7 +2142,8 @@ window.OUTFITS=[
    "images/o67a.jpg"
   ],
   "songs": [],
-  "covers": []
+  "covers": [],
+  "hair": "Wavy dark hair down"
  },
  {
   "n": 68,
@@ -2102,7 +2169,8 @@ window.OUTFITS=[
    "images/o68a.jpg"
   ],
   "songs": [],
-  "covers": []
+  "covers": [],
+  "hair": "Long wavy dark hair down"
  },
  {
   "n": 69,
@@ -2134,7 +2202,8 @@ window.OUTFITS=[
     "?"
    ]
   ],
-  "covers": []
+  "covers": [],
+  "hair": "Wavy dark hair down"
  },
  {
   "n": 70,
@@ -2166,7 +2235,8 @@ window.OUTFITS=[
     "k"
    ]
   ],
-  "covers": []
+  "covers": [],
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "Matter of fact, I want your friend.",
@@ -2192,7 +2262,8 @@ window.OUTFITS=[
   "bra": "Green seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "i love my poly friends #polybuzz",
@@ -2218,7 +2289,8 @@ window.OUTFITS=[
   "bra": "Pink seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "Why, when I could just hop in the Porsche?",
@@ -2250,7 +2322,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Nude seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, with a chef hat"
  },
  {
   "cap": "",
@@ -2282,7 +2355,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Nude seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -2308,7 +2382,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Light blue cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -2340,7 +2415,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "draftsss from before i changed my fit",
@@ -2372,7 +2448,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Tan cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "last one i promise ... maybe",
@@ -2404,7 +2481,8 @@ window.OUTFITS=[
   "bra": "Red wireless bralette, 34C (guessed, not visible)",
   "panties": "Red seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair in low pigtails, with red and blue tips"
  },
  {
   "cap": "",
@@ -2436,7 +2514,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "drafttt",
@@ -2468,7 +2547,8 @@ window.OUTFITS=[
   "bra": "Cream wireless bralette, 34C (guessed, not visible)",
   "panties": "Nude seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "bowww",
@@ -2503,7 +2583,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    139
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "sun blinding me",
@@ -2535,7 +2616,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down, sunglasses on head"
  },
  {
   "cap": "asf · be needing to remind myself causeee ... phew",
@@ -2564,7 +2646,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    84
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "draftt new post on ig!!",
@@ -2599,7 +2682,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    83
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -2628,7 +2712,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    24
-  ]
+  ],
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "#vacaymodeee",
@@ -2663,7 +2748,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    25
-  ]
+  ],
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "",
@@ -2689,7 +2775,8 @@ window.OUTFITS=[
   "bra": "Pink striped wireless bralette, 34C (guessed, not visible)",
   "panties": "Pink striped cotton briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -2715,7 +2802,8 @@ window.OUTFITS=[
   "bra": "Pink wireless bralette, 34C (guessed, not visible)",
   "panties": "Magenta cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "",
@@ -2741,7 +2829,8 @@ window.OUTFITS=[
   "bra": "Pink lace bralette, 34C (guessed, not visible)",
   "panties": "Pink lace thong with flower details (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -2767,7 +2856,8 @@ window.OUTFITS=[
   "bra": "White wireless bralette, 34C (guessed, not visible)",
   "panties": "White cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down, short bob"
  },
  {
   "cap": "",
@@ -2793,7 +2883,8 @@ window.OUTFITS=[
   "bra": "Gray wireless bralette, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -2819,7 +2910,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -2845,7 +2937,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Black cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -2875,7 +2968,8 @@ window.OUTFITS=[
   "rep": [
    108,
    135
-  ]
+  ],
+  "hair": "Hair slicked back"
  },
  {
   "cap": "",
@@ -2901,7 +2995,8 @@ window.OUTFITS=[
   "bra": "Pink wireless bralette, 34C (guessed, not visible)",
   "panties": "White cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -2927,7 +3022,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -2953,7 +3049,8 @@ window.OUTFITS=[
   "bra": "Gray wireless bralette, 34C (guessed, not visible)",
   "panties": "Gray seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "sum light ✨",
@@ -2979,7 +3076,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Light blue cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "felt cute ;) #explorepage",
@@ -3005,7 +3103,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Blue cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3031,7 +3130,8 @@ window.OUTFITS=[
   "bra": "Green seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Gray cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "",
@@ -3057,7 +3157,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down, hands in hair"
  },
  {
   "cap": "",
@@ -3086,7 +3187,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    23
-  ]
+  ],
+  "hair": "Hair slicked back"
  },
  {
   "cap": "",
@@ -3112,7 +3214,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Dark green cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3138,7 +3241,8 @@ window.OUTFITS=[
   "bra": "Light pink wireless bralette, 34C (guessed, not visible)",
   "panties": "Light pink seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3164,7 +3268,8 @@ window.OUTFITS=[
   "bra": "Nude strapless bra, 34C (guessed, not visible)",
   "panties": "Pink cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "",
@@ -3190,7 +3295,8 @@ window.OUTFITS=[
   "bra": "Burgundy seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Burgundy seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -3216,7 +3322,8 @@ window.OUTFITS=[
   "bra": "Black wireless bralette, 34C (guessed, not visible)",
   "panties": "Black cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3246,7 +3353,8 @@ window.OUTFITS=[
   "rep": [
    94,
    135
-  ]
+  ],
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -3272,7 +3380,8 @@ window.OUTFITS=[
   "bra": "Red wireless bralette, 34C (guessed, not visible)",
   "panties": "Red seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -3298,7 +3407,8 @@ window.OUTFITS=[
   "bra": "Light pink wireless bralette, 34C (guessed, not visible)",
   "panties": "Light pink seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3324,7 +3434,8 @@ window.OUTFITS=[
   "bra": "Dark teal seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Dark teal seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "dont mind my nail lol it popped off playing basketball",
@@ -3357,7 +3468,8 @@ window.OUTFITS=[
   "bra": "White plunge bra, 34C (guessed, not visible)",
   "panties": "Dark navy cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, middle part"
  },
  {
   "cap": "",
@@ -3389,7 +3501,8 @@ window.OUTFITS=[
   "bra": "Black strapless bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "from miami to jersey",
@@ -3421,7 +3534,8 @@ window.OUTFITS=[
   "bra": "Burgundy strapless bra, 34C (guessed, not visible)",
   "panties": "Burgundy seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3453,7 +3567,8 @@ window.OUTFITS=[
   "bra": "Pink floral wireless bralette, 34C (guessed, not visible)",
   "panties": "Pink floral seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down, hands in hair"
  },
  {
   "cap": "only right way to sing this song",
@@ -3485,7 +3600,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Dark navy cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hand in hair"
  },
  {
   "cap": "a moment for the dress",
@@ -3511,7 +3627,8 @@ window.OUTFITS=[
   "bra": "Red strapless bra, 34C (guessed, not visible)",
   "panties": "Red seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3543,7 +3660,8 @@ window.OUTFITS=[
   "bra": "Pink strapless bra, 34C (guessed, not visible)",
   "panties": "Pink seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "nah",
@@ -3575,7 +3693,8 @@ window.OUTFITS=[
   "bra": "Red seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Red seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Straight dark hair down"
  },
  {
   "cap": "",
@@ -3610,7 +3729,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    51
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3642,7 +3762,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3668,7 +3789,8 @@ window.OUTFITS=[
   "bra": "Brown seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Brown cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hands in hair"
  },
  {
   "cap": "draftyyy",
@@ -3697,7 +3819,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    126
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "lil draft sorry guys i loved this fit",
@@ -3732,7 +3855,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    125
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3764,7 +3888,8 @@ window.OUTFITS=[
   "bra": "Red strapless bra, 34C (guessed, not visible)",
   "panties": "Red seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -3790,7 +3915,8 @@ window.OUTFITS=[
   "bra": "Dark green seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Dark green seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "had to hit ts rqqq",
@@ -3816,7 +3942,8 @@ window.OUTFITS=[
   "bra": "Navy seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Navy seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "break emm",
@@ -3848,7 +3975,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Long wavy dark hair down, middle part"
  },
  {
   "cap": "",
@@ -3874,7 +4002,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3907,7 +4036,8 @@ window.OUTFITS=[
   "bra": "Black strapless bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Long straight dark hair down, middle part"
  },
  {
   "cap": "",
@@ -3943,7 +4073,8 @@ window.OUTFITS=[
   "rep": [
    94,
    108
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3969,7 +4100,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -3995,7 +4127,8 @@ window.OUTFITS=[
   "bra": "Beige seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Beige seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -4027,7 +4160,8 @@ window.OUTFITS=[
   "bra": "Cream strapless bra, 34C (guessed, not visible)",
   "panties": "Cream seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "bowww",
@@ -4062,7 +4196,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    81
-  ]
+  ],
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4088,7 +4223,8 @@ window.OUTFITS=[
   "bra": "Dark green seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Dark green seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down, hand in hair"
  },
  {
   "cap": "",
@@ -4120,7 +4256,8 @@ window.OUTFITS=[
   "bra": "Light pink seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Light pink cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4152,7 +4289,8 @@ window.OUTFITS=[
   "bra": "Navy seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Navy cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "goodnight chat",
@@ -4184,7 +4322,8 @@ window.OUTFITS=[
   "bra": "Cream seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Cream cotton bikini briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back, with clips"
  },
  {
   "cap": "my two aesthetics in one",
@@ -4210,7 +4349,8 @@ window.OUTFITS=[
   "bra": "Blue seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Blue seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back"
  },
  {
   "cap": "i love my management team 🥹🫶🏻",
@@ -4242,7 +4382,8 @@ window.OUTFITS=[
   "bra": "Black lace wireless bralette, 34C (guessed, not visible)",
   "panties": "Black lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Long straight dark hair down"
  },
  {
   "cap": "",
@@ -4268,7 +4409,8 @@ window.OUTFITS=[
   "bra": "White seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "White seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back"
  },
  {
   "cap": "",
@@ -4294,7 +4436,8 @@ window.OUTFITS=[
   "bra": "Beige strapless bra, 34C (guessed, not visible)",
   "panties": "Beige seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4323,7 +4466,8 @@ window.OUTFITS=[
   "psug": 1,
   "rep": [
    55
-  ]
+  ],
+  "hair": "Hair up in a bun"
  },
  {
   "cap": "",
@@ -4349,7 +4493,8 @@ window.OUTFITS=[
   "bra": "Navy seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Gray seamless briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, hands in hair"
  },
  {
   "cap": "",
@@ -4375,7 +4520,8 @@ window.OUTFITS=[
   "bra": "Navy strapless bra, 34C (guessed, not visible)",
   "panties": "Navy seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4401,7 +4547,8 @@ window.OUTFITS=[
   "bra": "Pink & white striped bralette, 34C (guessed, not visible)",
   "panties": "White seamless briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back"
  },
  {
   "cap": "",
@@ -4427,7 +4574,8 @@ window.OUTFITS=[
   "bra": "Black seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4453,7 +4601,8 @@ window.OUTFITS=[
   "bra": "White bralette, 34C (guessed, not visible)",
   "panties": "White thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Hair slicked back in a low ponytail, sunglasses on head"
  },
  {
   "cap": "",
@@ -4479,7 +4628,8 @@ window.OUTFITS=[
   "bra": "Black strapless bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4506,7 +4656,8 @@ window.OUTFITS=[
   "bra": "Black bralette, 34C (guessed, not visible)",
   "panties": "Pink seamless briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4532,7 +4683,8 @@ window.OUTFITS=[
   "bra": "Red strapless bra, 34C (guessed, not visible)",
   "panties": "Red lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4558,7 +4710,8 @@ window.OUTFITS=[
   "bra": "Pink strapless bra, 34C (guessed, not visible)",
   "panties": "Pink seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down, with a tiara"
  },
  {
   "cap": "",
@@ -4584,7 +4737,8 @@ window.OUTFITS=[
   "bra": "Black bralette, 34C (guessed, not visible)",
   "panties": "White seamless briefs (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4610,7 +4764,8 @@ window.OUTFITS=[
   "bra": "Navy strapless bra, 34C (guessed, not visible)",
   "panties": "Navy seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Curly dark hair down"
  },
  {
   "cap": "",
@@ -4636,7 +4791,8 @@ window.OUTFITS=[
   "bra": "Black strapless bra, 34C (guessed, not visible)",
   "panties": "Black lace thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  },
  {
   "cap": "",
@@ -4662,6 +4818,7 @@ window.OUTFITS=[
   "bra": "Red seamless t-shirt bra, 34C (guessed, not visible)",
   "panties": "Black seamless thong (guessed, not visible)",
   "bsug": 1,
-  "psug": 1
+  "psug": 1,
+  "hair": "Wavy dark hair down"
  }
 ];

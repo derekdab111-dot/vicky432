@@ -1,4 +1,4 @@
-# Victoria Jaimes · Outfit Log (V39 — casino payouts shown clearly; 157 outfits / 176 photos)
+# Victoria Jaimes · Outfit Log (V40 — hair in the fit, Copy look button; 157 outfits / 176 photos)
 
 A static, no-build website that catalogs outfits from video screenshots: top, bottoms, shoes, socks, bra, panties, estimated value, vibe, weather, day, and sound. Plus a Songs tab and a Bank tab. Every fit links to its screenshots, and every field is click-to-copy.
 
@@ -32,6 +32,13 @@ python3 -m http.server
     # the 176 outfit photos live on the sheets, 12 per sheet (3 cols × 4 rows);
     # the originals are kept in victoria-photos/ (not in the repo)
 ```
+
+## What's new in V40
+
+- 💇 **Hair is in the fit now**: every outfit has a hair description read from its photo, shown on the card and in the lightbox, and included when you copy the fit. The add-outfit form has a Hair field, and it is required for new outfits.
+- 🧹 **"(guessed, not visible)" is gone from view**: bra and panties no longer show the not-visible note on cards or in copied text. The data still says guessed, so validation is unchanged.
+- 📋 **New Copy look button**: copies only the outfit number, hair, top, bottoms, shoes, socks and accessories — no vibe, weather, songs, value or underwear. The old button is now Copy all and still copies everything.
+- No outfit data changed except the new hair field: still 157 outfits / 176 photos.
 
 ## What's new in V39
 
